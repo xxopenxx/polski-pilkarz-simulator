@@ -190,6 +190,7 @@
     roomStreamRetryTimer: null,
     roomStreamRetries: 0,
     refreshPromise: null,
+    resolvePromise: null,
   };
 
   /** create/join zwracają memberToken — chowamy go w sesji, nie w obiekcie room. */
@@ -931,6 +932,27 @@
     return finalizeMutation(room);
   }
 
+  /**
+   * Serwer zwykle domyka turę przy ostatnim zgłoszeniu, ale endpoint resolve
+   * istnieje również jako bezpieczny drugi krok. Po długich sesjach zdarzało
+   * się, że wszystkie miejsca miały `submitted`, a pokój pozostawał w
+   * `playing` — klienci pokazywali wtedy 2/2 bez końca.
+   */
+  function turnQuorumReached(room = session.room) {
+    const active = (room?.members || []).filter((member) => !member.playerState?.retired);
+    return active.length > 0 && active.every((member) => member.turnStatus === 'submitted');
+  }
+
+  async function resolveIfTurnComplete(room = session.room) {
+    if (!room || room.status !== 'playing' || !turnQuorumReached(room) || !isHost(room)) {
+      return room || null;
+    }
+    if (session.resolvePromise) return session.resolvePromise;
+    session.resolvePromise = resolveTurn()
+      .finally(() => { session.resolvePromise = null; });
+    return session.resolvePromise;
+  }
+
   async function kickMember(targetUserId) {
     if (!session.room?.id) throw new Error('Brak sesji');
     const room = await request(`/rooms/${session.room.id}/kick`, {
@@ -1100,6 +1122,8 @@
     startRoom,
     submitTurn,
     resolveTurn,
+    turnQuorumReached,
+    resolveIfTurnComplete,
     kickMember,
     me,
     isHost,

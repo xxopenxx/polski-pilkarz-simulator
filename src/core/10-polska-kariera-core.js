@@ -5346,12 +5346,38 @@
     const seasonStatHeadline=state.position==='GK'?`${apps} meczów. ${goalsConceded} straconych goli. ${cleanSheets} czystych kont.`:`${apps} meczów. ${goals} goli. ${assists} asyst.`;
     const oldNationalSummary=state.seasonNationalCaps
       ?(state.position==='GK'
-        ?` Kadra ${representedCountryName()}: ${state.seasonNationalCaps} M / ${state.seasonNationalGoalsConceded||0} SG / ${state.seasonNationalCleanSheets||0} CK.`
-        :` Kadra ${representedCountryName()}: ${state.seasonNationalCaps} M / ${state.seasonNationalGoals} G.`)
+        ?`Kadra ${representedCountryName()}: ${state.seasonNationalCaps} M / ${state.seasonNationalGoalsConceded||0} SG / ${state.seasonNationalCleanSheets||0} CK.`
+        :`Kadra ${representedCountryName()}: ${state.seasonNationalCaps} M / ${state.seasonNationalGoals} G.`)
+      :'';
+    const seasonSummaryNotes=[
+      injurySeasonText,
+      Math.abs(form.hierarchy)>=15?`Hierarchia w zespole: ${openingStartChance}% → ${startChance}%.`:'',
+      oldNationalSummary,
+      ...seasonNotes
+    ].filter(Boolean);
+    const seasonSummaryNotesHtml=seasonSummaryNotes.length
+      ?`<ul class="season-summary-notes">${seasonSummaryNotes.map(note=>`<li>${escapeDecisionHtml(note)}</li>`).join('')}</ul>`
       :'';
     els.eventBox.innerHTML=`<div class="event-kicker">KONIEC SEZONU • ${form.label}</div>
       <h3>${seasonStatHeadline}</h3>
-      <p><strong>${visibleOvrBreakdown}</strong><br>Dyspozycja: <strong>${form.label}</strong>. Ocena sezonu: <strong>${grade.label}</strong>.${grade.explanation?` ${grade.explanation}`:''} Środowisko: <strong>${env.label}</strong>.${visibleRecognition} ${state.status}.${Math.abs(form.hierarchy)>=15?` Hierarchia w sezonie: ${openingStartChance}% → ${startChance}%.`:''}${oldNationalSummary}<br><strong>${injurySeasonText}</strong>${seasonNotes.length?' '+seasonNotes.join(' • '):''}</p>
+      <div class="season-summary-card">
+        <div class="season-summary-ovr">
+          <span>ROZWÓJ ZAWODNIKA</span>
+          <strong>${formatOvrArrowHtml(before, state.overall, {prefix:'OVR '})}</strong>
+          <small>${visibleOvrParts.map(part=>escapeDecisionHtml(part)).join(' • ')}</small>
+        </div>
+        <div class="season-summary-facts">
+          <div><span>Dyspozycja</span><strong>${escapeDecisionHtml(form.label)}</strong></div>
+          <div><span>Ocena sezonu</span><strong>${escapeDecisionHtml(grade.label)}</strong></div>
+          <div><span>Środowisko</span><strong>${escapeDecisionHtml(env.label)}</strong></div>
+          <div><span>Medialność</span><strong>${recognitionBefore} → ${state.recognition}</strong></div>
+        </div>
+        <div class="season-summary-copy">
+          ${grade.explanation?`<p><span>DLACZEGO TAKA OCENA</span>${escapeDecisionHtml(grade.explanation)}</p>`:''}
+          <p><span>ROLA W KLUBIE</span>${escapeDecisionHtml(state.status)}.</p>
+        </div>
+        ${seasonSummaryNotesHtml}
+      </div>
       <details class="roll-details">
         <summary>Pokaż szczegóły losowania</summary>
         <div>${seasonRollText}<br>${productionRollText}<br>${gradeRollText}<br>${envText}<br>${growthBreakdown}<br>Medialność: dotychczasowa warstwa ${baseSeasonRecognition>0?'+':''}${baseSeasonRecognition} • sport: boisko ${sportMedia.performanceMedia>0?'+':''}${sportMedia.performanceMedia}, klub ${sportMedia.clubMedia>0?'+':''}${sportMedia.clubMedia}, regularna gra ${sportMedia.playingMedia>0?'+':''}${sportMedia.playingMedia} • razem ${seasonRecognition>0?'+':''}${seasonRecognition} (${recognitionBefore} → ${state.recognition}).<br>Wpływ na zespół: bazowa siła ${club.strength.toFixed(1)} → efektywna ${Number(clubSeasonResult.effectiveClubStrength||club.strength).toFixed(1)} OVR • przewaga Twojego OVR ${Number(clubSeasonResult.playerOvrImpact||0)>=0?'+':''}${Number(clubSeasonResult.playerOvrImpact||0).toFixed(2)} • jakość sezonu ${Number(clubSeasonResult.playerSeasonImpact||0)>=0?'+':''}${Number(clubSeasonResult.playerSeasonImpact||0).toFixed(2)}. Jesteś liczony jako jeden z 11 zawodników, a oba składniki są ważone minutami.<br>Wewnętrzny wynik sportowy: ${performance.toFixed(1)} — używany przez rynek, reprezentację, nagrody i wyniki klubu. Nie jest drugą oceną sezonu. Poziom rywali: +${levelBonus.toFixed(1)} do tego wyniku.</div>
@@ -13207,6 +13233,35 @@
       onlineCoop.waitingForSeasonStart=false;
       setOnlineSyncUi('idle');
       revealPlaySeasonBtn();
+    }
+
+    // Samonaprawa bariery 2/2. Jeśli ostatni submit został zapisany, lecz API
+    // nie przestawiło pokoju na kolejny sezon, gospodarz wywołuje jawny resolve.
+    // Działa także po ponownym wejściu do już zablokowanej sesji.
+    if(
+      room.status==='playing' &&
+      onlineCoop.waitingForOthers &&
+      OC.turnQuorumReached?.(room)
+    ){
+      const total=(room.members||[]).length;
+      setOnlineSyncUi('saving',`Wszyscy zapisani (${total}/${total}). Domykam sezon i przygotowuję następną turę…`);
+      if(OC.isHost?.(room) && !onlineCoop.resolvingTurn){
+        const now=Date.now();
+        if(!onlineCoop.resolveRetryAt || now>=onlineCoop.resolveRetryAt){
+          onlineCoop.resolvingTurn=true;
+          void OC.resolveIfTurnComplete(room).then(resolved=>{
+            onlineCoop.resolvingTurn=false;
+            onlineCoop.resolveRetryAt=0;
+            if(resolved) handleOnlineRoomUpdate(resolved);
+          }).catch(err=>{
+            onlineCoop.resolvingTurn=false;
+            onlineCoop.resolveRetryAt=Date.now()+5000;
+            log('Online co-op: ponowienie domknięcia tury',String(err?.message||err));
+            setOnlineSyncUi('waiting',`Tury są zapisane (${total}/${total}). Ponawiam przejście do nowego sezonu…`);
+          });
+        }
+      }
+      return;
     }
 
     if(room.status==='playing' && me?.turnStatus==='playing' && onlineCoop.waitingForOthers){

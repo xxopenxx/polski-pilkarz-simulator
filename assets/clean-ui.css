@@ -1438,6 +1438,151 @@ body.pps-clean-ui .decision-box {
   box-shadow: 0 10px 25px rgba(17,29,51,.06);
 }
 
+body.pps-clean-ui .event-box[data-panel-role="season-summary"] {
+  padding: 26px;
+  border-left-color: #c91f3d;
+  background:
+    radial-gradient(circle at 100% 0, rgba(238,138,28,.12), transparent 22rem),
+    linear-gradient(145deg, #fff, #fbfcff);
+}
+
+body.pps-clean-ui .season-summary-card {
+  display: grid;
+  gap: 14px;
+  margin-top: 16px;
+}
+
+body.pps-clean-ui .season-summary-ovr {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  gap: 4px 18px;
+  align-items: center;
+  padding: 18px 20px;
+  border: 1px solid rgba(255,255,255,.12);
+  border-radius: 16px;
+  background:
+    radial-gradient(circle at 92% 18%, rgba(238,138,28,.24), transparent 13rem),
+    linear-gradient(130deg, #111b30, #202d48);
+  color: #fff;
+  box-shadow: 0 12px 24px rgba(17,29,51,.14);
+}
+
+body.pps-clean-ui .season-summary-ovr > span {
+  grid-column: 1 / -1;
+  color: #aebbd0;
+  font-size: 10px;
+  font-weight: 900;
+  letter-spacing: .14em;
+}
+
+body.pps-clean-ui .season-summary-ovr > strong {
+  font-size: clamp(24px, 3vw, 38px);
+  line-height: 1;
+}
+
+body.pps-clean-ui .season-summary-ovr .ovr-delta-up { color: #68dfa0 !important; }
+body.pps-clean-ui .season-summary-ovr .ovr-delta-down { color: #ff7183 !important; }
+
+body.pps-clean-ui .season-summary-ovr > small {
+  color: #d6dfec;
+  font-size: 12px;
+  font-weight: 700;
+  line-height: 1.55;
+}
+
+body.pps-clean-ui .season-summary-facts {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 10px;
+}
+
+body.pps-clean-ui .season-summary-facts > div {
+  display: grid;
+  gap: 5px;
+  min-width: 0;
+  padding: 13px 14px;
+  border: 1px solid #dce4ef;
+  border-radius: 12px;
+  background: #fff;
+  box-shadow: 0 5px 14px rgba(17,29,51,.04);
+}
+
+body.pps-clean-ui .season-summary-facts span,
+body.pps-clean-ui .season-summary-copy span {
+  color: #768397;
+  font-size: 9px;
+  font-weight: 900;
+  letter-spacing: .09em;
+  text-transform: uppercase;
+}
+
+body.pps-clean-ui .season-summary-facts strong {
+  overflow-wrap: anywhere;
+  color: var(--ui-ink);
+  font-size: 14px;
+}
+
+body.pps-clean-ui .season-summary-copy {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+}
+
+body.pps-clean-ui .season-summary-copy p {
+  display: grid;
+  gap: 6px;
+  margin: 0;
+  padding: 14px 16px;
+  border-radius: 12px;
+  background: #f2f6fc;
+  color: #354155;
+  line-height: 1.5;
+}
+
+body.pps-clean-ui .season-summary-notes {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+body.pps-clean-ui .season-summary-notes li {
+  position: relative;
+  padding: 11px 13px 11px 34px;
+  border: 1px solid #e3e8f0;
+  border-radius: 11px;
+  background: #fff;
+  color: #465267;
+  line-height: 1.4;
+}
+
+body.pps-clean-ui .season-summary-notes li::before {
+  content: "✓";
+  position: absolute;
+  top: 10px;
+  left: 12px;
+  display: grid;
+  place-items: center;
+  width: 15px;
+  height: 15px;
+  border-radius: 50%;
+  background: #dff4e9;
+  color: #087649;
+  font-size: 9px;
+  font-weight: 950;
+}
+
+@media (max-width: 760px) {
+  body.pps-clean-ui .event-box[data-panel-role="season-summary"] { padding: 18px; }
+  body.pps-clean-ui .season-summary-ovr { grid-template-columns: 1fr; padding: 16px; }
+  body.pps-clean-ui .season-summary-ovr > small { font-size: 11px; }
+  body.pps-clean-ui .season-summary-facts { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  body.pps-clean-ui .season-summary-copy,
+  body.pps-clean-ui .season-summary-notes { grid-template-columns: 1fr; }
+}
+
 body.pps-clean-ui .decision-box {
   border-left-color: #cf3048;
   background: linear-gradient(145deg, #fff4f5, #fff 54%);

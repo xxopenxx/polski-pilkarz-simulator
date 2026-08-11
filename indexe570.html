@@ -1,0 +1,784 @@
+<!doctype html>
+<html lang="pl">
+
+<!-- Mirrored from pps-mod.vercel.app/?onlineRoom=4M574L by HTTrack Website Copier/3.x [XR&CO'2014], Tue, 11 Aug 2026 19:31:54 GMT -->
+<!-- Added by HTTrack --><meta http-equiv="content-type" content="text/html;charset=utf-8" /><!-- /Added by HTTrack -->
+<head>
+  <meta charset="utf-8" />
+  <meta name="pps-version" content="1.64-mod.4.2" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <meta name="theme-color" content="#efe9dc" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+  <link rel="manifest" href="assets/pilkarz.webmanifest" />
+  <link rel="icon" href="assets/pilkarz-icons/icon.svg" type="image/svg+xml" />
+  <title>Polski Piłkarz Simulator — 1.64 mod 4.2</title>
+  <link rel="stylesheet" href="assets/polska-kariera.css" />
+  <!--
+    Style modów — każdy leży przy swoim module. Ładowane PO bazie, w tej samej
+    kolejności co skrypty na dole strony, więc kaskada wychodzi tak jak wtedy,
+    gdy wszystko siedziało w jednym pliku.
+  -->
+  <link rel="stylesheet" href="src/kernel/kernel.css" />
+  <link rel="stylesheet" href="src/mods/career-expansions/career-expansions.css" />
+  <link rel="stylesheet" href="src/mods/online-coop/online-coop.css" />
+  <link rel="stylesheet" href="src/mods/coop-matches/coop-matches.css" />
+  <link rel="stylesheet" href="src/mods/career-extras/career-extras.css" />
+  <link rel="stylesheet" href="assets/clean-ui.css?v=6" />
+</head>
+<body class="pps-clean-ui">
+  <main class="app-shell">
+    <header class="topbar">
+      <div>
+        <h1>POLSKI PIŁKARZ SIMULATOR</h1>
+      </div>
+      <div class="topbar-actions">
+        <button id="optionsBtn" class="ghost options-trigger">OPCJE</button>
+      </div>
+    </header>
+
+    <section id="newGameView" class="panel new-game-panel hidden">
+      <div class="section-head compact">
+        <div>
+          <h2>Jak zaczynasz karierę?</h2>
+        </div>
+      </div>
+      <div class="new-game-actions">
+        <button id="chooseClubModeBtn" class="new-game-mode-btn" type="button">WYBIERAM KLUB</button>
+        <button id="normalModeBtn" class="new-game-mode-btn" type="button">GRAM KLASYCZNIE</button>
+        <button id="createClubModeBtn" class="new-game-mode-btn" type="button">STWÓRZ ZESPÓŁ W B-KLASIE</button>
+        <button id="coopModeBtn" class="new-game-mode-btn" type="button">CO-OP LOKALNY</button>
+        <button id="onlineCoopModeBtn" class="new-game-mode-btn" type="button">CO-OP ONLINE</button>
+      </div>
+      <p id="onlinePresenceHint" class="muted online-presence-hint hidden" aria-live="polite"></p>
+      <div id="soloFeaturePanel" class="pps-feat-host"></div>
+      <fieldset class="favorite-picker favorite-mode-panel">
+        <legend>ULUBIONY KLUB</legend>
+        <label>
+          <span>Kraj i liga</span>
+          <select id="favoriteCompetition"></select>
+        </label>
+        <label id="favoriteRegionWrap" class="hidden">
+          <span>Województwo</span>
+          <select id="favoriteRegion"></select>
+        </label>
+        <label>
+          <span>Klub</span>
+          <select id="favoriteClub"></select>
+        </label>
+      </fieldset>
+      <div class="new-game-training">
+        <div class="section-head compact">
+          <div>
+            <div class="eyebrow">POZA KARIERĄ</div>
+            <h2>Trening minigier</h2>
+            <p>Ćwicz bez zapisu i bez wpływu na karierę — same sytuacje jedna po drugiej.</p>
+          </div>
+        </div>
+        <div class="new-game-actions new-game-training-actions">
+          <button id="penaltyPracticeBtn" class="new-game-mode-btn" type="button">TRENING: RZUTY KARNE</button>
+          <button id="keeperPracticeBtn" class="new-game-mode-btn" type="button">TRENING: PARADY BRAMKARSKIE</button>
+        </div>
+      </div>
+    </section>
+
+    <section id="onlineCoopView" class="panel new-game-panel online-coop-panel hidden">
+      <div class="section-head compact">
+        <div>
+          <div class="eyebrow">CO-OP ONLINE</div>
+          <h2>Grajcie razem bez kombinowania</h2>
+          <p>Tworzysz lobby, wysyłasz jeden link i gracie. Gdy komuś zerwie połączenie, jego miejsce zostaje zajęte i wraca automatycznie z tego samego linku.</p>
+        </div>
+      </div>
+      <div class="online-coop-form">
+        <div id="onlineEntryPane" class="online-entry-pane">
+          <div class="online-entry-heading">
+            <span class="online-live-pill"><i></i> SERWER ONLINE</span>
+            <strong>Gotowy w mniej niż minutę</strong>
+          </div>
+          <label class="full-row online-name-field"><span>Imię i nazwisko gracza</span><input id="onlineDisplayName" maxlength="28" placeholder="np. Marek Kowalski" autocomplete="name" /></label>
+          <div class="online-path-grid">
+            <article class="online-path-card online-path-card--host" aria-labelledby="onlineHostPathTitle">
+              <div class="online-path-icon" aria-hidden="true">＋</div>
+              <div class="online-path-copy">
+                <div class="online-path-kicker">Nowa gra</div>
+                <h3 id="onlineHostPathTitle">Utwórz lobby online</h3>
+                <p>Po utworzeniu dostaniesz gotowy link do wysłania znajomym.</p>
+              </div>
+              <button id="onlineCreateRoomBtn" class="primary full-row" type="button">UTWÓRZ LOBBY ONLINE <span aria-hidden="true">→</span></button>
+            </article>
+            <details class="online-path-card online-path-card--guest" id="onlineJoinDetails">
+              <summary>
+                <span class="online-path-icon" aria-hidden="true">↗</span>
+                <span class="online-path-copy"><span class="online-path-kicker">Masz zaproszenie?</span><strong id="onlineGuestPathTitle">Dołącz kodem</strong><small>Link otwiera lobby sam. Kod jest opcją awaryjną.</small></span>
+                <span class="online-summary-arrow" aria-hidden="true">⌄</span>
+              </summary>
+              <div class="online-join-fields">
+                <label class="full-row online-code-field"><span>Kod lobby</span><input id="onlineRoomCode" maxlength="8" placeholder="np. K7M2QX" autocomplete="off" spellcheck="false" style="text-transform:uppercase" /></label>
+                <button id="onlineJoinRoomBtn" class="primary full-row" type="button">DOŁĄCZ DO LOBBY</button>
+              </div>
+            </details>
+          </div>
+          <p id="onlineResumeHint" class="muted online-resume-hint hidden"></p>
+        </div>
+        <p id="onlineCoopError" class="custom-club-error hidden"></p>
+        <div id="onlineLobbyBox" class="online-lobby-box hidden">
+          <div class="online-lobby-heading">
+            <div><div class="eyebrow">TWOJE LOBBY</div><h3 id="onlineLobbyTitle">Sesja</h3></div>
+            <span class="online-live-pill"><i></i> POŁĄCZONO</span>
+          </div>
+          <p id="onlineLobbyMeta"></p>
+          <div id="onlineShareBlock" class="online-share-block">
+            <div class="online-share-heading"><span class="online-share-icon" aria-hidden="true">↗</span><div><strong>Zaproś znajomych</strong><span>Wyślij im ten link. Niczego nie muszą zapisywać ani importować.</span></div></div>
+            <label class="full-row online-invite-row"><span>Link do lobby</span>
+              <span class="online-invite-link-row">
+                <input id="onlineInviteLink" readonly />
+                <button id="onlineCopyLinkBtn" class="primary" type="button">KOPIUJ LINK</button>
+              </span>
+            </label>
+            <div class="online-share-code-wrap">
+              <span class="online-share-label">Kod awaryjny</span>
+              <strong id="onlineLobbyCode" class="online-share-code">————</strong>
+              <button id="onlineCopyCodeBtn" class="ghost" type="button">KOPIUJ KOD</button>
+            </div>
+            <p class="muted online-share-hint"><strong>Bezpieczny powrót:</strong> po odświeżeniu lub utracie połączenia otwórz ponownie ten sam link. Gra rozpozna Cię i automatycznie odtworzy Twoją karierę.</p>
+          </div>
+          <div id="onlineMembersList"></div>
+          <details class="online-lobby-settings">
+            <summary><span><strong>Opcje lobby</strong><small>Dodatkowe mechaniki i preset rozgrywki</small></span><i aria-hidden="true">＋</i></summary>
+            <div id="onlineFeaturePanel" class="pps-feat-host"></div>
+          </details>
+          <fieldset id="onlineClubPicker" class="online-club-picker">
+            <legend>TWÓJ KLUB STARTOWY</legend>
+            <p id="onlineClubPickerHint" class="muted">Najpierw potwierdź klub, potem „Jestem gotowy”. Ten sam klub mogą wybrać dwie osoby — wtedy gracie jako duet.</p>
+            <div id="onlineClubAssignModeWrap" class="online-club-assign-mode">
+              <span class="online-club-assign-label">Przydział klubów</span>
+              <label class="online-club-assign-option"><input type="radio" name="onlineClubAssignMode" value="manual" checked /> Wybór ręczny</label>
+              <label class="online-club-assign-option"><input type="radio" name="onlineClubAssignMode" value="random" /> Losuj z ligi</label>
+            </div>
+            <p id="onlineClubAssignGuestNote" class="muted hidden"></p>
+            <label id="onlineClubCompetitionLabel"><span>Kraj i rozgrywki</span><select id="onlineClubCompetition"></select></label>
+            <label id="onlineClubSelectLabel"><span>Klub</span><select id="onlineClub"></select></label>
+            <p id="onlineSelectedClub" class="online-selected-club muted">Nie wybrano klubu.</p>
+            <button id="onlineConfirmClubBtn" class="primary full-row" type="button">POTWIERDŹ KLUB</button>
+            <button id="onlineRerollClubsBtn" class="ghost full-row hidden" type="button">PRZERZUĆ KLUBY</button>
+          </fieldset>
+          <p class="muted online-auto-start-note"><strong>Jak zacząć:</strong> poczekaj na ekipę → wybierz klub → kliknij „Jestem gotowy”. Gra ruszy automatycznie, kiedy gotowi będą wszyscy.</p>
+          <div class="coop-start-actions">
+            <button id="onlineReadyBtn" class="primary" type="button" disabled>JESTEM GOTOWY</button>
+            <button id="onlineStartBtn" class="primary hidden" type="button" hidden>START SEZONU</button>
+            <button id="onlineLeaveBtn" class="ghost" type="button">OPUŚĆ SESJĘ</button>
+          </div>
+        </div>
+        <button id="backFromOnlineCoopBtn" class="ghost full-row" type="button">WRÓĆ</button>
+      </div>
+    </section>
+
+    <section id="coopSetupView" class="panel new-game-panel coop-setup-panel hidden">
+      <div class="section-head compact">
+        <div>
+          <div class="eyebrow">CO-OP • WERSJA LOKALNA</div>
+          <h2>Wspólny świat, osobne kariery</h2>
+          <p>Gracie po kolei na jednym urządzeniu. Możecie wybrać różne kluby albo spotkać się w tej samej drużynie.</p>
+        </div>
+      </div>
+      <div class="coop-toolbar">
+        <label><span>Liczba graczy</span><select id="coopPlayerCount">
+          <option value="2" selected>2 gracze</option><option value="3">3 gracze</option>
+          <option value="4">4 gracze</option><option value="5">5 graczy</option><option value="6">6 graczy</option>
+        </select></label>
+        <p>Każda liga rozgrywa się tylko raz. Wspólny klub ma jeden wynik, a ludzie dzielą jego realną pulę minut, goli, asyst i bilansu bramkarzy.</p>
+      </div>
+      <section class="coop-victory-rules">
+        <h3>Warunki zwycięstwa</h3>
+        <ol>
+          <li><strong>Lepsza kariera</strong> — najwyższy końcowy wynik kariery.</li>
+          <li><strong>Więcej pieniędzy</strong> — największy majątek pozostały po karierze.</li>
+          <li><strong>Timor Wschodni</strong> — najwięcej meczów w seniorskiej reprezentacji Timoru Wschodniego.</li>
+        </ol>
+        <p>Każda wygrana kategoria daje jeden punkt. Wygrywa gracz z największą liczbą wygranych kategorii; możliwy jest remis.</p>
+      </section>
+      <div id="coopPlayersConfig" class="coop-player-configs"></div>
+      <div id="localFeaturePanel" class="pps-feat-host"></div>
+      <p id="coopSetupError" class="custom-club-error hidden"></p>
+      <div class="coop-start-actions">
+        <button id="startCoopBtn" class="primary" type="button">ZACZYNAMY CO-OP</button>
+        <button id="backFromCoopBtn" class="ghost" type="button">WRÓĆ</button>
+      </div>
+    </section>
+
+    <section id="clubStartView" class="panel new-game-panel hidden">
+      <div class="section-head compact">
+        <div>
+          <div class="eyebrow">WYBIERAM KLUB</div>
+          <h2>Gdzie zaczynasz?</h2>
+          <p>Lista korzysta z całej bazy klubów dostępnej w tej wersji gry.</p>
+        </div>
+      </div>
+      <div class="club-start-form">
+        <label><span>Kraj i rozgrywki</span><select id="startClubCompetition"></select></label>
+        <label><span>Klub</span><select id="startClub"></select></label>
+        <button id="confirmStartClubBtn" class="primary full-row" type="button">DALEJ Z TYM KLUBEM</button>
+        <button id="backToNewGameBtn" class="ghost full-row" type="button">WRÓĆ</button>
+      </div>
+    </section>
+
+    <section id="createClubView" class="panel new-game-panel hidden">
+      <div class="section-head compact">
+        <div>
+          <div class="eyebrow">STWÓRZ ZESPÓŁ W B-KLASIE</div>
+          <h2>Twój klub od pierwszego sezonu</h2>
+          <p>Nowy zespół przejmuje miejsce, ligę i siłę wskazanego klubu. Zastępowany klub znika tylko z tej kariery.</p>
+        </div>
+      </div>
+      <div class="club-start-form">
+        <label class="full-row"><span>Nazwa nowego zespołu</span><input id="customClubName" maxlength="64" /></label>
+        <label><span>Rozgrywki B-klasy</span><select id="customClubCompetition"></select></label>
+        <label><span>Kogo zastępujesz?</span><select id="customClubReplacement"></select></label>
+        <fieldset class="custom-club-colours">
+          <legend>Barwy klubu</legend>
+          <label><span>Kolor główny</span><input id="customClubPrimary" type="color" value="#1765ad" /></label>
+          <label><span>Drugi kolor</span><input id="customClubSecondary" type="color" value="#ffffff" /></label>
+          <label><span>Kolor cienia</span><input id="customClubShadow" type="color" value="#111111" /></label>
+          <span id="customClubPreview" class="custom-club-preview" aria-label="Podgląd barw"><i></i><i></i><i></i></span>
+        </fieldset>
+        <p id="customClubError" class="custom-club-error hidden"></p>
+        <button id="confirmCustomClubBtn" class="primary full-row" type="button">DALEJ — TWORZĘ KLUB</button>
+        <button id="backFromCustomClubBtn" class="ghost full-row" type="button">WRÓĆ</button>
+      </div>
+    </section>
+
+    <section id="setupView" class="panel setup-panel">
+      <div class="intro">
+          <div class="badge">16 LAT • 1.64 mod 4.2 • fanowska</div>
+        <h2>Witaj, polski piłkarzu.</h2>
+        <p>Wybierz województwo.</p>
+      </div>
+
+      <form id="setupForm" class="setup-form">
+        <p id="setupOnlineInvite" class="setup-online-invite hidden" aria-live="polite"></p>
+        <label>
+          <span>Imię i nazwisko</span>
+          <input id="playerName" maxlength="28" value="" required />
+        </label>
+
+        <div class="two-col">
+          <label>
+            <span>Pozycja</span>
+            <select id="position">
+              <option value="GK">Bramkarz</option>
+              <option value="DEF">Obrońca</option>
+              <option value="MID" selected>Pomocnik</option>
+              <option value="FWD">Napastnik</option>
+            </select>
+          </label>
+          <label>
+            <span>Lepsza noga</span>
+            <select id="foot">
+              <option value="Prawa" selected>Prawa</option>
+              <option value="Lewa">Lewa</option>
+            </select>
+          </label>
+        </div>
+
+        <div class="two-col">
+          <label>
+            <span>Województwo</span>
+            <select id="region"></select>
+          </label>
+          <label>
+            <span>Punkt startowy</span>
+            <select id="startPoint">
+              <option value="lastPe">Ostatni na w-fie — 1 OVR</option>
+              <option value="bclassVeteran">B-klasowy wyjadacz — 10–20 OVR</option>
+              <option value="backyard">Podwórko — 29–34 OVR</option>
+              <option value="normal" selected>Normalny chłop — 39–45 OVR</option>
+              <option value="syrenka">Puchar Syrenki — 50–55 OVR</option>
+              <option value="wonderkid">Wonderkid — 60–66 OVR</option>
+            </select>
+          </label>
+        </div>
+
+        <div class="two-col">
+          <label>
+            <span>Poziom trudności</span>
+            <select id="difficulty">
+              <option value="normal" selected>Normalny</option>
+              <option value="easy">Łatwy</option>
+            </select>
+          </label>
+          <label>
+            <span>Rola taktyczna</span>
+            <select id="tacticalRole"></select>
+            <small id="tacticalRoleHint" class="setup-role-hint" aria-live="polite"></small>
+          </label>
+        </div>
+
+        <button class="primary start-career-banner" type="submit">ZACZNIJ KARIERĘ</button>
+        <button id="loadGameBanner" class="save-banner" type="button">WCZYTAJ GRĘ</button>
+        <a class="draft-banner" href="https://tetrycy.com.pl/ekstraklasadraft/" target="_blank" rel="noopener noreferrer">ZAGRAJ W EKSTRAKLASA DRAFT</a>
+      </form>
+    </section>
+
+    <section id="offersView" class="panel hidden">
+      <div class="section-head">
+        <div>
+          <div class="eyebrow">PIERWSZY KROK</div>
+          <h2>Masz cztery oferty.</h2>
+        </div>
+        <div id="offerRegion" class="region-chip"></div>
+      </div>
+      <div id="offersGrid" class="offers-grid"></div>
+    </section>
+
+    <section id="careerView" class="hidden career-layout">
+      <div id="coopBar" class="coop-bar hidden" aria-live="polite">
+        <div class="coop-bar-main"><strong id="coopTurnLabel">Tura gracza</strong><span id="coopSeasonLabel">Wspólny sezon</span></div>
+        <div id="coopPlayerPips" class="coop-player-pips"></div>
+      </div>
+      <aside class="player-card panel">
+        <div class="player-identity-visual">
+          <div id="playerFaceAvatar" class="player-card-face" aria-live="polite"></div>
+          <div class="shirt" id="shirtNumber" title="Numer na koszulce">10</div>
+        </div>
+        <div class="eyebrow" id="playerRegionLabel"></div>
+        <h2 id="playerNameLabel"></h2>
+        <div class="player-meta" id="playerMeta"></div>
+        <div class="overall-row">
+          <div>
+            <div class="stat-label">OVR</div>
+            <div id="overallValue" class="overall">52</div>
+          </div>
+          <div>
+            <div class="stat-label">WIEK</div>
+            <div id="ageValue" class="big-number">16</div>
+          </div>
+        </div>
+        <div id="trophyCabinet" class="trophy-cabinet is-empty" aria-label="Gablota trofeów" hidden></div>
+        <div class="club-block">
+          <div class="stat-label">KLUB</div>
+          <div id="clubValue" class="club-name"></div>
+          <div id="clubTierValue" class="muted"></div>
+        </div>
+        <div class="club-block">
+          <div class="stat-label">STATUS</div>
+          <div id="statusValue" class="info-primary compact"></div>
+          <div id="statusContextValue" class="info-secondary"></div>
+        </div>
+        <div class="club-block">
+          <div class="stat-label">REPREZENTACJA</div>
+          <div id="nationalValue" class="info-primary compact">—</div>
+          <div id="nationalContextValue" class="info-secondary"></div>
+        </div>
+        <div class="club-block player-finances">
+          <div><span>Wartość</span><strong id="valueLabel">—</strong></div>
+          <div><span>Kontrakt / miesiąc</span><strong id="salaryLabel">—</strong></div>
+          <div><span>Zarobione w karierze</span><strong id="careerEarningsValue">—</strong></div>
+        </div>
+        <div class="career-attributes" id="careerAttributes"></div>
+        <div id="expansionCard" class="expansion-card-wrap"></div>
+        <div id="commercialCard" class="commercial-card-wrap"></div>
+      </aside>
+
+      <section class="career-main">
+        <section id="onlineStandingsPanel" class="panel online-standings-panel hidden" aria-live="polite">
+          <div class="online-standings-head">
+            <div>
+              <div class="eyebrow">CO-OP ONLINE</div>
+              <strong id="onlineStandingsTitle">Sesja</strong>
+            </div>
+            <div id="onlineStandingsMeta" class="muted"></div>
+          </div>
+          <div id="onlineStandingsTable" class="online-standings-table-wrap"></div>
+          <div id="onlineStandingsObjectives" class="online-standings-objectives hidden" aria-live="polite"></div>
+        </section>
+        <div class="panel season-panel">
+          <div id="legacySeasonHead" class="section-head compact">
+            <div>
+              <div id="seasonLabel" class="eyebrow">SEZON 2026/27</div>
+              <h2 id="seasonHeadline">Pierwszy sezon</h2>
+            </div>
+            <div class="market-value legacy-market-value">
+              <span>Wartość</span>
+              <strong id="legacyValueLabel">—</strong>
+            </div>
+          </div>
+
+          <div id="legacySeasonStats" class="stats-grid">
+            <div><span>Mecze</span><strong id="appsStat">0</strong></div>
+            <div><span id="goalsStatLabel">Gole</span><strong id="goalsStat">0</strong></div>
+            <div><span id="assistsStatLabel">Asysty</span><strong id="assistsStat">0</strong></div>
+            <div><span>Minuty</span><strong id="minutesStat">0</strong></div>
+          </div>
+
+          <div id="seasonDashboard" class="season-dashboard hidden" aria-live="polite"></div>
+
+          <div id="eventBox" class="event-box">
+            <div class="event-kicker">PRZED SEZONEM</div>
+            <h3>Wszystko przed Tobą.</h3>
+          </div>
+
+          <div id="decisionBox" class="decision-box hidden">
+            <div id="decisionKicker" class="event-kicker">DECYZJA</div>
+            <h3 id="decisionTitle"></h3>
+            <p id="decisionText"></p>
+            <div id="decisionChoices" class="choices"></div>
+          </div>
+
+          <button id="playSeasonBtn" class="primary full">ROZEGRAJ SEZON</button>
+        </div>
+
+        <details class="panel history-panel">
+          <summary class="history-summary">
+            <div class="section-head compact">
+            <div>
+              <div class="eyebrow">HISTORIA</div>
+              <h2>Twoja kariera</h2>
+            </div>
+              <div class="history-summary-actions">
+                <div id="careerScore" class="score-pill">0 pkt</div>
+                <span class="history-toggle"><b class="history-open-label">ROZWIŃ</b><b class="history-close-label">ZWIŃ</b></span>
+              </div>
+            </div>
+          </summary>
+          <div id="timeline" class="timeline history-content"></div>
+          <div id="mediaHistoryPanel" class="media-history-panel history-content"></div>
+          <div id="recordsPanel" class="records-panel history-content"></div>
+          <div id="careerChartsPanel" class="career-charts-panel history-content"></div>
+        </details>
+      </section>
+    </section>
+
+    <section id="retirementView" class="panel hidden retirement">
+      <div id="retirementSummary">
+        <div class="retirement-profile-top">
+          <button id="profile89Btn" class="primary">GENERUJ PROFIL 89 MINUT (JPG)</button>
+        </div>
+        <div class="eyebrow">KONIEC KARIERY</div>
+        <h2 id="retireTitle"></h2>
+        <p id="retireVerdict" class="retire-verdict"></p>
+        <div id="retireStats" class="retire-stats"></div>
+        <div id="retireClubs" class="retire-clubs"></div>
+        <div id="legendBookPanel" class="legend-book-panel"></div>
+        <div id="retireExtrasPanel" class="retire-extras"></div>
+        <div id="coachCareerPanel" class="coach-career-panel"></div>
+        <div id="coachDecisionBox" class="decision-box hidden">
+          <div class="event-kicker">KARIERA TRENERSKA</div>
+          <h3 id="coachDecisionTitle"></h3>
+          <p id="coachDecisionText"></p>
+          <div id="coachDecisionChoices" class="choices"></div>
+        </div>
+        <div class="retirement-profile-top coach-actions">
+          <button id="startCoachBtn" class="primary hidden" type="button">ZOSTAŃ TRENEREM</button>
+          <button id="coachSeasonBtn" class="primary hidden" type="button">ROZEGRAJ SEZON TRENERSKI</button>
+        </div>
+        <section id="coopFinalResults" class="coop-final-results hidden"></section>
+        <div class="season-review">
+          <div class="eyebrow">SEZON PO SEZONIE</div>
+          <h3>Przebieg całej kariery</h3>
+          <div id="retireSeasons" class="season-review-list"></div>
+        </div>
+        <div class="retirement-actions">
+          <button id="coopContinueAfterRetireBtn" class="primary hidden">DALEJ — NASTĘPNY GRACZ</button>
+          <button id="restartBtn" class="ghost">ZAGRAJ JESZCZE RAZ</button>
+        </div>
+      </div>
+
+      <section id="profile89View" class="profile89 hidden" aria-live="polite">
+        <div class="profile89-toolbar">
+          <button id="profile89BackBtn" class="ghost">← WRÓĆ DO PODSUMOWANIA</button>
+        </div>
+        <div id="profile89Content"></div>
+      </section>
+    </section>
+
+  <!-- ============ NSS — widok turnieju reprezentacji ============ -->
+<!--
+  NSS — wkleić wewnątrz głównego <main>, najlepiej obok widoku kariery.
+  CSS: 04-nss-turnieje-ui.css
+  Kontroler: 06-nss-kontroler-ui.js
+-->
+<section id="nssTournamentRoot" class="nss-root nss-hidden">
+  <div data-nss-view="overview">
+    <div class="nss-kicker" data-nss="kicker">TURNIEJ</div>
+    <h2 data-nss="title">Turniej reprezentacji</h2>
+    <p class="nss-summary" data-nss="summary"></p>
+    <div class="nss-content" data-nss="content"></div>
+    <div class="nss-actions" data-nss="actions"></div>
+  </div>
+
+  <div data-nss-view="match" class="nss-hidden">
+    <div class="nss-head">
+      <div>
+        <div class="nss-kicker" data-nss="match-kicker">MECZ</div>
+        <h2 class="nss-match-teams" data-nss="match-title">
+          <span class="nss-team-name" data-nss="match-home-name">Polska</span>
+          <span class="nss-versus">VS</span>
+          <span class="nss-team-name" data-nss="match-away-name">Rywal</span>
+        </h2>
+      </div>
+      <div class="nss-head-aside">
+        <button type="button" class="nss-button nss-exit-practice nss-hidden" data-nss="exit-practice">WRÓĆ DO WYBORU TRYBU</button>
+        <div class="nss-score" data-nss="match-score">0 : 0</div>
+      </div>
+    </div>
+    <p class="nss-muted" data-nss="match-meta"></p>
+    <div class="nss-speed">
+      <button type="button" data-nss-speed="slow">WOLNO</button>
+      <button type="button" data-nss-speed="normal" class="nss-active">NORMALNIE</button>
+      <button type="button" data-nss-speed="fast">SZYBKO</button>
+      <button type="button" data-nss-speed="multiplayer" class="nss-hidden" title="Wspólny mecz — tempo zsynchronizowane u obu graczy">MULTIPLAYER</button>
+      <button type="button" class="nss-sound-toggle nss-active" data-nss="sound-btn" aria-pressed="true">🔊 DŹWIĘK</button>
+    </div>
+
+    <div class="nss-tension-label">Napięcie meczu</div>
+    <div class="nss-tension" data-nss="match-tension" data-mood="flat" aria-label="Napięcie meczu"><i></i></div>
+
+    <div class="nss-match-grid">
+      <div>
+        <div class="nss-shootout nss-hidden" data-nss="shootout-board"></div>
+        <div class="nss-log" data-nss="match-log-shell">
+          <div class="nss-log-scroll" data-nss="match-log"></div>
+        </div>
+
+        <div class="nss-decision nss-hidden" data-nss="decision">
+          <div class="nss-chain nss-hidden" data-nss="chain-indicator" data-depth="0"></div>
+          <div class="nss-decision-title" data-nss="decision-title"></div>
+          <div class="nss-reaction-wrap">
+            <div class="nss-skill-panel">
+              <div class="nss-skill-bars" data-nss="skill-bars"></div>
+              <div class="nss-skill-buttons" data-nss="skill-buttons"></div>
+            </div>
+          </div>
+          <div class="nss-secondary" data-nss="secondary-actions"></div>
+          <div class="nss-tip" data-nss="tip">Wybierz umiejętność i naciśnij Graj.</div>
+          <div class="nss-play-row">
+            <button type="button" class="nss-button" data-nss="clear-btn">Wyczyść</button>
+            <button type="button" class="nss-button nss-primary" data-nss="play-btn">GRAJ</button>
+          </div>
+        </div>
+
+        <div class="nss-actions" data-nss="match-actions"></div>
+      </div>
+
+      <aside class="nss-side">
+        <div class="nss-status-box">
+          <h3 data-nss="stat-title">Występ zawodnika</h3>
+          <div class="nss-stat-roster nss-hidden" data-nss="stat-roster" aria-live="polite"></div>
+          <div class="nss-stat-grid">
+            <span>Ocena meczu</span><strong data-nss="stat-rating">6.0</strong>
+            <span>Twoje zdarzenia</span><strong data-nss="stat-personal">0 / 0</strong>
+            <span>Gole</span><strong data-nss="stat-goals">0</strong>
+            <span>Asysty</span><strong data-nss="stat-assists">0</strong>
+            <span>Obrony</span><strong data-nss="stat-saves">0</strong>
+            <span>Stracone gole</span><strong data-nss="stat-conceded">0</strong>
+            <span>Strzały / celne</span><strong data-nss="stat-shots">0 / 0</strong>
+            <span>Podania</span><strong data-nss="stat-passes">0 / 0</strong>
+            <span>Dryblingi</span><strong data-nss="stat-dribbles">0 / 0</strong>
+            <span>Odbiory</span><strong data-nss="stat-tackles">0 / 0</strong>
+            <span>Straty</span><strong data-nss="stat-turnovers">0</strong>
+            <span>Kartki</span><strong data-nss="stat-cards">—</strong>
+          </div>
+        </div>
+        <div class="nss-status-box">
+          <h3>Kondycja</h3>
+          <div class="nss-meter"><div data-nss="condition-meter" style="width:100%"></div></div>
+          <p class="nss-note" data-nss="condition-text"></p>
+        </div>
+      </aside>
+    </div>
+  </div>
+</section>
+
+  <!-- ========================= /NSS widok ========================= -->
+
+  <div id="leagueMatchModal" class="patronite-overlay hidden" role="dialog" aria-modal="true" aria-labelledby="leagueMatchTitle">
+    <div class="patronite-card league-report-card">
+      <button id="leagueMatchCloseX" class="patronite-close" type="button" aria-label="Zamknij">×</button>
+      <div class="eyebrow" id="leagueMatchKicker">RAPORT MECZOWY</div>
+      <h3 id="leagueMatchTitle">Mecz ligowy</h3>
+      <div id="leagueMatchContent"></div>
+      <div class="patronite-actions">
+        <button id="leagueMatchClose" class="ghost" type="button">ZAMKNIJ</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="youtubePrompt" class="patronite-overlay hidden" role="dialog" aria-modal="true" aria-labelledby="youtubePromptTitle">
+    <div class="patronite-card youtube-card">
+      <button id="youtubePromptCloseX" class="patronite-close" type="button" aria-label="Zamknij">×</button>
+      <div class="eyebrow">20 MINUT Z GRĄ</div>
+      <h3 id="youtubePromptTitle">Siemano! Chcesz pomóc twórcom?</h3>
+      <p>Daj suba na naszym kanale YouTube.</p>
+      <p class="prompt-postscript">PS: nie musisz nas oglądać — my tego nie sprawdzamy. Ale sub pomoże. Pozdro!</p>
+      <div class="patronite-actions">
+        <a id="youtubePromptLink" class="primary" href="https://youtube.com/@tetrycy" target="_blank" rel="noopener noreferrer">YOUTUBE.COM/@TETRYCY</a>
+        <button id="youtubePromptClose" class="ghost" type="button">ZAMKNIJ</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="saveGameModal" class="patronite-overlay hidden" role="dialog" aria-modal="true" aria-labelledby="saveGameTitle">
+    <div class="patronite-card save-game-card">
+      <button id="saveGameCloseX" class="patronite-close" type="button" aria-label="Zamknij">×</button>
+      <div class="eyebrow">KARIERA NA TYM URZĄDZENIU</div>
+      <h3 id="saveGameTitle">Zapisz grę</h3>
+      <p id="saveGameText">Wybierz zapis albo utwórz nowy slot.</p>
+      <div id="saveGameSlots" class="save-game-slots"></div>
+      <div class="patronite-actions">
+        <button id="saveGameClose" class="ghost" type="button">ZAMKNIJ</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="optionsModal" class="patronite-overlay hidden" role="dialog" aria-modal="true" aria-labelledby="optionsTitle">
+    <div class="patronite-card options-card">
+      <button id="optionsCloseX" class="patronite-close" type="button" aria-label="Zamknij">×</button>
+      <div class="eyebrow">USTAWIENIA GRY</div>
+      <h3 id="optionsTitle">Opcje</h3>
+      <div class="options-fields">
+        <label>
+          <span>Waluta</span>
+          <select id="currencySelect" aria-label="Waluta wartości i kontraktu">
+            <option value="PLN">Złotówki</option>
+            <option value="EUR">Euro</option>
+            <option value="PLZ">Złotówki sprzed denominacji</option>
+            <option value="KHR">Riel kambodżański</option>
+          </select>
+        </label>
+        <label>
+          <span>Panel sezonu i oferty</span>
+          <select id="seasonPanelSelect">
+            <option value="new">Nowy panel • kolorowe oferty</option>
+            <option value="old">Stary panel • oferty bez kolorów</option>
+          </select>
+        </label>
+        <label>
+          <span>Wygląd gry</span>
+          <select id="visualThemeSelect">
+            <option value="classic">Klasyczny</option>
+            <option value="club" selected>Motyw obecnego klubu</option>
+            <option value="monochrome">Tylko czerń i biel</option>
+          </select>
+        </label>
+        <label>
+          <span>Wygląd tabeli ligowej</span>
+          <select id="leagueTableStyleSelect">
+            <option value="zones" selected>Strefy awansu, baraży i spadku</option>
+            <option value="clubs">Pełne bazowe barwy wszystkich klubów</option>
+          </select>
+        </label>
+      </div>
+      <div class="options-fields async-coop-fields">
+        <label class="full-row">
+          <span>Co-op asynchroniczny — kod sezonu</span>
+          <textarea id="asyncCoopCode" rows="3" placeholder="Wklej kod znajomego albo wyeksportuj własny"></textarea>
+        </label>
+        <div id="asyncCoopPreview" class="async-coop-preview muted"></div>
+      </div>
+      <div class="options-actions">
+        <button id="exportAsyncCoopBtn" class="ghost" type="button">EKSPORTUJ KOD SEZONU</button>
+        <button id="importAsyncCoopBtn" class="ghost" type="button">PODGLĄD KODU</button>
+        <button id="loadGameOptionsBtn" class="ghost" type="button">WCZYTAJ GRĘ</button>
+        <button id="saveGameBtn" class="ghost hidden" type="button">ZAPISZ GRĘ</button>
+        <button id="newCareerBtn" class="ghost hidden" type="button">NOWA GRA</button>
+        <button id="pwaOptionsBtn" class="ghost pwa-option-action" type="button"><strong>ZAINSTALUJ NA TELEFONIE</strong></button>
+      </div>
+      <details class="author-note">
+        <summary>OD AUTORA</summary>
+        <p>Napisz na Twitterze, oznaczając mnie <strong>@leszekmilewski</strong>, jeśli widzisz błąd, jeśli jakaś mechanika Cię irytuje albo masz pomysł na zdarzenie.</p>
+        <p>Zdarzenie może dotyczyć dowolnej ligi i dowolnych warunków — na przykład samej Premier League, ale także transferu do Premier League.</p>
+        <p>Napisz mi, oznaczając <strong>@leszekmilewski</strong>. Codzienne aktualizacje.</p>
+      </details>
+      <div class="patronite-actions">
+        <button id="optionsClose" class="primary" type="button">GOTOWE</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="pwaModal" class="patronite-overlay hidden" role="dialog" aria-modal="true" aria-labelledby="pwaModalTitle">
+    <div class="patronite-card pwa-card">
+      <button id="pwaModalCloseX" class="patronite-close" type="button" aria-label="Zamknij">×</button>
+      <div id="pwaModalEyebrow" class="eyebrow">APLIKACJA NA TELEFON</div>
+      <h3 id="pwaModalTitle">Zainstaluj grę</h3>
+      <div id="pwaInstallInfo" class="pwa-info">
+        <p><strong>PWA</strong> to ta sama gra internetowa zainstalowana jak aplikacja: dostaje własną ikonę, otwiera się bez paska przeglądarki i po pierwszym wczytaniu może działać offline.</p>
+        <ul>
+          <li>To nie jest plik APK i nie wymaga konta.</li>
+          <li>Gra nie prosi o dostęp do kontaktów, lokalizacji ani plików.</li>
+          <li>Zapisy pozostają w pamięci tej instalacji i nie synchronizują się automatycznie z wersją otwartą w przeglądarce.</li>
+        </ul>
+        <p class="pwa-after-install"><strong>Po instalacji</strong> ikony „Polski Piłkarz” szukaj na ekranie głównym telefonu lub na liście wszystkich aplikacji.</p>
+        <label class="pwa-consent">
+          <input id="pwaConsent" type="checkbox" />
+          <span>Rozumiem i chcę uruchomić systemowe okno instalacji.</span>
+        </label>
+      </div>
+      <p id="pwaUpdateStatus" class="pwa-update-status" aria-live="polite"></p>
+      <div class="patronite-actions">
+        <button id="pwaInstallConfirm" class="primary" type="button" disabled>DALEJ — INSTALUJ</button>
+        <a id="pwaUpdateLink" class="primary hidden" href="https://tetrycy.com.pl/pilkarz.html" target="_blank" rel="noopener noreferrer">OTWÓRZ AKTUALIZACJĘ</a>
+        <button id="pwaModalClose" class="ghost" type="button">ZAMKNIJ</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="patronitePrompt" class="patronite-overlay hidden" role="dialog" aria-modal="true" aria-labelledby="patronitePromptTitle">
+    <div class="patronite-card">
+      <button id="patronitePromptCloseX" class="patronite-close" type="button" aria-label="Zamknij">×</button>
+      <div class="eyebrow">30 MINUT Z GRĄ</div>
+      <h3 id="patronitePromptTitle">Gratulacje, grasz już 30 minut!</h3>
+      <p>Jeśli podoba Ci się gra, może spodoba Ci się też nasz przepis na ogórkową na Patronite.</p>
+      <div class="patronite-actions">
+        <a id="patronitePromptLink" class="primary" href="https://patronite.pl/tetrycy" target="_blank" rel="noopener noreferrer">PATRONITE.PL/TETRYCY</a>
+        <button id="patronitePromptClose" class="ghost" type="button">ZAMKNIJ</button>
+      </div>
+    </div>
+  </div>
+
+  <footer class="app-footer"><a href="https://patronite.pl/tetrycy" target="_blank" rel="noopener noreferrer">powered by Tetrycy</a></footer>
+  </main>
+
+  <!-- kernel moda: flagi, hooki, rejestr packów. OG od tego nie zależy. -->
+  <script src="src/kernel/00-pps-kernel.js"></script>
+
+  <!--
+    Baza gry. Pliki oznaczone "= OG" są bajtowo identyczne z pps-og-1.64 —
+    przy upgrade'zie kopiuje się je w całości, bez scalania.
+    Reszta to jeszcze fork; `node tools/og-diff.mjs` pokazuje resztkową deltę.
+  -->
+  <script src="src/core/01-nss-dane-reprezentacji.js"></script>         <!-- = OG -->
+  <script src="src/core/01a-nss-szanse-reprezentacji.js"></script>      <!-- = OG -->
+  <script src="src/core/02-nss-silnik-meczowy.js"></script>             <!-- fork: silnik na N miejsc -->
+  <script src="src/core/03-nss-turnieje.js"></script>                   <!-- fork: klucze entropii -->
+  <script src="src/core/06-nss-kontroler-ui.js?v=5"></script>               <!-- fork: UI na N miejsc -->
+  <script src="src/core/07-adapter-polska-kariera.js?v=5"></script>         <!-- fork: withSeed / co-op -->
+  <script src="src/core/08-polska-kariera-dane-klubow.js"></script>     <!-- = OG -->
+  <script src="src/core/08a-club-country-colours.js"></script>          <!-- = OG -->
+  <script src="src/ui/identity-ui.js?v=2"></script>
+  <script src="src/core/09a-polska-kariera-imiona-zawodnikow.js"></script><!-- = OG -->
+  <script src="src/core/09-polska-kariera-decyzje.js"></script>         <!-- = OG -->
+  <script src="src/core/09b-polska-kariera-naturalizacja.js"></script>  <!-- = OG -->
+
+  <script>
+    // Produkcja: podmień na URL wdrożonego Nest API.
+    window.PPS_ONLINE_API_URL = window.PPS_ONLINE_API_URL || 'https://pps-fan-coop-production.up.railway.app/api';
+  </script>
+
+  <!-- Packi moda. Muszą wejść przed `10`, bo ono odpytuje je przy starcie. -->
+  <script src="src/mods/career-expansions/11-polska-kariera-rozszerzenia.js"></script>
+  <script src="src/mods/online-coop/12-polska-kariera-online-coop.js"></script>
+  <script src="src/mods/coop-matches/15-polska-kariera-coop-mecze.js"></script>
+  <script src="src/mods/career-extras/13-polska-kariera-progresja.js"></script>
+  <script src="src/mods/save-codec/14-polska-kariera-zapis.js"></script>
+  <script src="src/mods/trophy-cabinet/08c-trophy-cabinet.js?v=2"></script>
+  <!-- Nakładka na bazę decyzji z `09`: honoryfikatyw, podmianki, nowe zdarzenia. -->
+  <script src="src/mods/career-events/16-polska-kariera-decyzje-nakladka.js"></script>
+
+  <script src="src/core/10-polska-kariera-core.js?v=6"></script>
+  <script src="src/ui/clean-ui.js?v=5"></script>
+</body>
+
+<!-- Mirrored from pps-mod.vercel.app/?onlineRoom=4M574L by HTTrack Website Copier/3.x [XR&CO'2014], Tue, 11 Aug 2026 19:32:03 GMT -->
+</html>

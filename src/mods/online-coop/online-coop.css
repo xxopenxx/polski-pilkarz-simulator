@@ -1,0 +1,106 @@
+/*
+ * Style modu: online-coop
+ * Wydzielone z assets/polska-kariera.css — ładowane PO nim, więc kolejność
+ * kaskady jest taka sama jak wcześniej (reguły moda i tak stały dalej).
+ */
+.online-session-roster{margin:12px 0 0;padding-left:20px;line-height:1.7}
+.setup-online-invite{margin:0;padding:12px 14px;border:2px solid var(--line);border-left-width:6px;background:var(--paper2);font-size:14px;line-height:1.55}
+.online-coop-form{display:grid;gap:12px}
+.online-entry-pane{display:grid;gap:14px}
+.online-path-grid{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.online-path-card{display:grid;gap:10px;align-content:start;padding:16px;border:2px solid #000;background:#f7f3e9}
+.online-path-kicker{font:900 10px/1 Arial,sans-serif;letter-spacing:1px;text-transform:uppercase}
+.online-path-card h3{margin:0;font:700 20px/1.2 "Libre Baskerville",Georgia,serif}
+.online-path-card p{margin:0;font-size:13px;line-height:1.45;color:var(--muted,#6b675f)}
+.online-code-field input{letter-spacing:.12em;font-weight:800}
+.online-lobby-box{border:2px solid #000;padding:16px;margin-top:4px;display:grid;gap:12px;background:#fff}
+.online-share-block{display:grid;gap:12px;padding:14px;border:2px dashed #000;background:#f7f3e9}
+.online-share-code-wrap{display:flex;flex-wrap:wrap;align-items:center;gap:10px 14px}
+.online-share-label{flex:0 0 100%;font:900 10px/1 Arial,sans-serif;letter-spacing:.8px;text-transform:uppercase;color:var(--muted,#6b675f)}
+.online-share-code{font:900 clamp(28px,8vw,40px)/1 "Libre Baskerville",Georgia,serif;letter-spacing:.14em}
+.online-invite-row{display:grid;gap:6px;margin:0}
+.online-invite-link-row{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px}
+.online-invite-link-row input{min-width:0}
+.online-share-hint,.online-auto-start-note{margin:0;line-height:1.45}
+.online-club-picker{margin:0;padding:14px;border:2px solid rgba(0,0,0,.15);display:grid;gap:10px}
+.online-club-picker legend{padding:0 6px;font-weight:800}
+.online-club-assign-mode{display:flex;flex-wrap:wrap;gap:8px 14px;align-items:center}
+.online-club-assign-label{font:800 11px/1.2 Arial,sans-serif;letter-spacing:.6px;text-transform:uppercase;color:var(--muted)}
+.online-club-assign-option{display:inline-flex;gap:6px;align-items:center;font-size:13px;font-weight:700}
+.online-selected-club{margin:0;font-weight:700}
+.online-selected-club.ok{color:inherit}
+.online-members{margin:0;padding-left:0;list-style:none}
+.online-members li{margin:6px 0;display:flex;flex-wrap:wrap;align-items:center;gap:8px;justify-content:space-between}
+.online-member-main{display:flex;align-items:center;gap:10px;flex:1 1 auto;min-width:0}
+.online-member-avatar{
+  flex:0 0 auto;width:28px;height:28px;border-radius:50%;border:1.5px solid #000;
+  display:inline-grid;place-items:center;
+  background:linear-gradient(135deg,var(--av-a,#9a9a9a) 0 50%,var(--av-b,#cfcfcf) 50% 100%);
+  box-shadow:inset 0 0 0 1px rgba(255,255,255,.18);
+}
+.online-member-avatar.is-empty{background:#b7b7b7;color:#111}
+.online-member-avatar>span{
+  font:900 11px/1 Arial,sans-serif;letter-spacing:.02em;color:#fff;
+  text-shadow:0 0 2px #000,0 1px 0 #000,-1px 0 0 #000,1px 0 0 #000;
+}
+.online-member-avatar.is-empty>span{color:#111;text-shadow:none}
+.online-member-line{flex:1 1 auto;min-width:0;line-height:1.35}
+.online-kick-btn{flex:0 0 auto;padding:4px 10px;font-size:11px;letter-spacing:.04em}
+.online-waiting-banner{margin:10px 0;padding:12px 14px;border:2px dashed rgba(0,0,0,.25);background:rgba(255,255,255,.75);font-size:13px;line-height:1.45}
+.online-waiting-banner.saving{border-style:solid;border-color:#171717;background:#fff8e8;font-weight:700}
+.online-waiting-banner.waiting{border-style:dashed;border-color:#1765ad;background:#eef6fc}
+.online-waiting-banner.ready{border-style:solid;border-color:#2f7d32;background:#e8f5e9}
+.online-resume-hint{margin:0;line-height:1.45;padding:10px 12px;border:1px solid rgba(0,0,0,.18);background:#fff;display:flex;flex-wrap:wrap;align-items:center;gap:10px 14px}
+.online-resume-hint .primary{flex:0 0 auto}
+.online-presence-dot{
+  display:inline-block;width:9px;height:9px;border-radius:50%;border:1px solid #000;
+  margin-right:6px;vertical-align:middle;flex:0 0 auto;
+}
+.online-presence-dot.is-online{background:#2f7d32}
+.online-presence-dot.is-offline{background:#b42318}
+.online-standings-table td .online-presence-dot{margin-right:8px}
+@media(max-width:700px){
+  .online-path-grid{grid-template-columns:1fr}
+  .online-invite-link-row{grid-template-columns:1fr}
+}
+.online-standings-panel{margin:0 0 14px;padding:14px 16px}
+.online-standings-head{display:flex;justify-content:space-between;align-items:flex-start;gap:12px;margin-bottom:8px}
+.online-standings-head strong{font-size:18px}
+.online-standings-table-wrap{overflow-x:auto}
+.online-standings-table{width:100%;border-collapse:collapse;font-size:12px}
+.online-standings-table th,.online-standings-table td{padding:6px 8px;text-align:left;border-bottom:1px solid rgba(0,0,0,.1);vertical-align:top}
+.online-standings-table th{font-size:10px;letter-spacing:.04em;text-transform:uppercase;color:var(--muted,#6b675f)}
+.online-standings-table tr.you td{font-weight:800;background:rgba(0,0,0,.04)}
+.online-standings-table .ovr-cell{font-weight:900;font-variant-numeric:tabular-nums}
+.online-standings-table .ladder-cell{font-variant-numeric:tabular-nums;text-align:center;background:rgba(0,0,0,.05)}
+.online-standings-objectives{margin-top:14px;padding-top:14px;border-top:2px solid var(--line,#111);display:grid;gap:10px}
+.online-objective{display:grid;gap:5px;padding:12px 14px 12px 16px;border:2px solid var(--line,#111);border-left-width:6px;background:#f7f3e9}
+.online-objective--goal{border-left-color:#111}
+.online-objective--derby{border-left-color:#5c2b2b;background:#f6f0ea}
+.online-objective-kicker{font:900 10px/1.2 Arial,sans-serif;letter-spacing:1.1px;text-transform:uppercase;color:#111}
+.online-objective-title{margin:0;font:700 16px/1.35 "Libre Baskerville",Georgia,serif}
+.online-objective-hint{margin:0;color:var(--muted,#6b675f);font:600 12px/1.4 Arial,sans-serif}
+.online-standings-table tr.ladder-leader td{font-weight:800;background:rgba(0,0,0,.07)}
+.online-standings-table tr.ladder-leader td:first-child{text-decoration:underline;text-underline-offset:2px}
+.online-standings-table .turn-pill{display:inline-block;padding:2px 6px;border:1px solid rgba(0,0,0,.15);font-size:10px;font-weight:700}
+.online-standings-table .turn-pill.submitted{background:#111;color:#fff;border-color:#111}
+.online-standings-table .turn-pill.ready{background:#e8f5e9;color:#1b5e20;border-color:#2f7d32}
+.online-season-cancel-row{margin-top:12px}
+.online-waiting-banner [data-season-cancel]{
+  margin:0;padding:10px 14px;font-size:12px;letter-spacing:.7px;
+  background:#fff;box-shadow:none;
+}
+.online-waiting-banner [data-season-cancel]:hover,
+.online-waiting-banner [data-season-cancel]:focus{
+  background:#e8e2d5;transform:none;box-shadow:none;
+}
+body.monochrome-theme .online-waiting-banner [data-season-cancel]{
+  background:#fff!important;color:#000!important;border-color:#000!important;
+}
+body.monochrome-theme .online-waiting-banner [data-season-cancel]:hover,
+body.monochrome-theme .online-waiting-banner [data-season-cancel]:focus{
+  background:#e8e2d5!important;color:#000!important;
+}
+.online-standings-table .club-sub{display:block;color:var(--muted,#6b675f);font-size:10px;font-weight:500;margin-top:1px}
+.online-presence-hint{margin:14px 0 0;font:600 13px/1.45 "Libre Baskerville",Georgia,serif;letter-spacing:.01em}
+body.monochrome-theme .online-presence-hint{color:#000!important}

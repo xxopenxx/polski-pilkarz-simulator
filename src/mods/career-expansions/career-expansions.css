@@ -1,0 +1,84 @@
+/*
+ * Style modu: career-expansions
+ * Wydzielone z assets/polska-kariera.css — ładowane PO nim, więc kolejność
+ * kaskady jest taka sama jak wcześniej (reguły moda i tak stały dalej).
+ */
+.coop-season-notes{list-style:none;margin:12px 0 0;padding:0;display:grid;gap:8px}
+.coop-season-notes li{position:relative;padding:8px 12px 8px 14px;border-left:3px solid var(--line,#111);background:rgba(0,0,0,.03);line-height:1.45;font-size:14px}
+.coop-season-notes li::before{content:none}
+.coop-digest{margin:14px 0 0;border:2px solid var(--line,#111);background:var(--paper2);display:grid}
+.coop-digest-group,.coop-digest-next{display:grid;grid-template-columns:118px minmax(0,1fr);gap:4px 14px;padding:10px 14px;border-top:1px solid rgba(0,0,0,.14)}
+.coop-digest>:first-child{border-top:0}
+.coop-digest-label{font:900 10px/1.5 Arial,sans-serif;letter-spacing:.9px;text-transform:uppercase;color:var(--muted)}
+.coop-digest-items{display:grid;gap:5px;min-width:0}
+.coop-digest-items p{margin:0;font-size:13.5px;line-height:1.5}
+.coop-digest-next{background:rgba(0,0,0,.045);border-top:2px solid var(--line,#111)}
+.coop-digest-next .coop-digest-label{color:var(--ink)}
+.coop-scoreboard{padding:12px 14px 14px;background:rgba(0,0,0,.03)}
+.coop-scoreboard-head{display:flex;justify-content:space-between;align-items:baseline;gap:12px;margin-bottom:9px}
+.coop-scoreboard-edition{font:700 10px Arial,sans-serif;letter-spacing:.6px;text-transform:uppercase;color:var(--muted)}
+.coop-score-table{width:100%;border-collapse:collapse;font-family:Arial,sans-serif}
+.coop-score-table th{padding:0 8px 6px 0;border-bottom:2px solid var(--line);text-align:left;font:900 9px Arial,sans-serif;letter-spacing:.8px;text-transform:uppercase;color:var(--muted)}
+.coop-score-table th:nth-child(2),.coop-score-table th:nth-child(3){text-align:right}
+.coop-score-table th:nth-child(4){padding-left:14px}
+.coop-score-table td{padding:8px 8px 8px 0;border-bottom:1px solid rgba(0,0,0,.12);vertical-align:middle}
+.coop-score-table tr:last-child td{border-bottom:0}
+.coop-score-name{font:700 14px Georgia,"Times New Roman",serif}
+.coop-score-season,.coop-score-total{width:1%;white-space:nowrap;text-align:right;font-variant-numeric:tabular-nums}
+.coop-score-season{font:800 13px Arial,sans-serif;color:var(--muted)}
+.coop-score-total{font:900 17px Arial,sans-serif}
+.coop-score-why{width:46%;padding-left:14px!important}
+.coop-score-tags{display:flex;flex-wrap:wrap;gap:4px}
+.coop-score-tag{padding:2px 6px;border:1px solid rgba(0,0,0,.35);background:rgba(255,255,255,.55);font:800 10px Arial,sans-serif;letter-spacing:.2px}
+.coop-score-table tr.ladder-leader .coop-score-name,
+.coop-score-table tr.ladder-leader .coop-score-total{color:var(--green)}
+.coop-score-table tr.ladder-leader .coop-score-name{text-decoration:underline;text-underline-offset:3px;text-decoration-thickness:1.5px}
+@media(max-width:620px){
+  .coop-digest-group,.coop-digest-next{grid-template-columns:1fr}
+  .coop-score-why{display:none}
+}
+.coop-gazette{margin:14px 0 0;padding:0;border:2px solid var(--line,#111);background:linear-gradient(180deg,#fbf7ee 0%,#f3eee3 100%);display:grid;gap:0}
+.coop-gazette-masthead{display:flex;justify-content:space-between;align-items:baseline;gap:14px;padding:12px 16px 9px;border-bottom:4px double var(--line,#111)}
+.coop-gazette-brand{font:900 clamp(17px,2.6vw,23px)/1.05 Georgia,"Times New Roman",serif;letter-spacing:.03em;text-transform:uppercase;font-style:italic}
+.coop-gazette-edition{flex:none;font:700 10px Arial,sans-serif;color:var(--muted,#666);letter-spacing:.08em;text-transform:uppercase}
+.coop-gazette-kicker{margin:0;padding:7px 16px 0;font:900 10px Arial,sans-serif;letter-spacing:.14em;text-transform:uppercase;color:#7a2e2e}
+.coop-gazette-lead{margin:0;padding:6px 16px 0;font:900 clamp(20px,3vw,26px)/1.15 Georgia,"Times New Roman",serif;letter-spacing:-.4px;max-width:34ch}
+.coop-gazette-deck{margin:0;padding:7px 16px 0;color:#4f4b45;font-size:14px;line-height:1.5;max-width:62ch}
+.coop-gazette-spotlight{margin:13px 16px 0;padding:11px 13px;border:1px solid var(--line,#111);border-left-width:5px;background:rgba(255,255,255,.62);display:grid;gap:5px}
+.coop-gazette-spotlight-label{font:900 10px Arial,sans-serif;letter-spacing:.14em;text-transform:uppercase;color:#7a2e2e}
+.coop-gazette-spotlight-title{margin:0;font:900 17px/1.25 Georgia,"Times New Roman",serif;max-width:46ch}
+.coop-gazette-spotlight-deck,.coop-gazette-spotlight-verdict{margin:0;font-size:13px;line-height:1.5;color:#4f4b45;max-width:72ch}
+.coop-gazette-spotlight-verdict{padding-top:3px;border-top:1px solid rgba(0,0,0,.15);font-weight:700;color:#222}
+.coop-gazette-briefs{margin-top:13px;padding:0 16px 14px}
+.coop-gazette-briefs-head{margin:0 0 3px;padding-bottom:5px;border-bottom:2px solid var(--line,#111);font:900 10px Arial,sans-serif;letter-spacing:.14em;text-transform:uppercase;color:var(--muted,#666)}
+.coop-gazette-items{list-style:none;margin:0;padding:0;display:grid}
+.coop-gazette-items li{display:grid;grid-template-columns:88px minmax(0,1fr);gap:4px 12px;align-items:baseline;padding:7px 0;border-bottom:1px solid rgba(0,0,0,.12)}
+.coop-gazette-items li:last-child{border-bottom:0}
+.coop-gazette-tag{align-self:start;padding:2px 6px;border:1px solid rgba(0,0,0,.4);font:900 9px/1.35 Arial,sans-serif;letter-spacing:.08em;text-transform:uppercase;color:var(--ink);text-align:center}
+.coop-gazette-item-text{font-size:13.5px;line-height:1.5}
+@media(max-width:620px){
+  .coop-gazette-items li{grid-template-columns:1fr}
+  .coop-gazette-tag{justify-self:start}
+}
+.expansion-card-wrap{margin-top:12px}
+.expansion-card{display:grid;gap:8px;font-size:12px;line-height:1.45}
+.expansion-card>div{border-top:1px solid rgba(0,0,0,.1);padding-top:7px}
+.expansion-card span{display:block;margin-bottom:2px;color:var(--muted,#6b675f);font:800 9px Arial,sans-serif;letter-spacing:.7px;text-transform:uppercase}
+.expansion-card strong{display:block;text-align:left;font-weight:800;font-size:12.5px}
+.media-history-panel,.legend-book-panel,.coach-career-panel{margin-top:14px;font-size:13px;line-height:1.4}
+.media-log{margin:8px 0 0;padding-left:18px}
+.media-log li{margin:4px 0}
+.legend-book,.coach-summary,.async-coop-card{margin-top:8px}
+.async-coop-fields textarea{width:100%;min-height:72px;resize:vertical;font:12px/1.35 ui-monospace,Consolas,monospace}
+.async-coop-preview{min-height:1.2em;margin-top:6px}
+.coach-actions{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0}
+.coop-ladder-summary{margin-top:22px;padding:16px 18px;border:2px solid var(--line);background:var(--paper)}
+.coop-session-epilogue{margin-top:22px;padding:16px 18px;border:2px solid var(--line);background:linear-gradient(180deg,#fbf7ee 0%,#f3eee3 100%)}
+.coop-epilogue-lines{margin:10px 0 0;padding-left:22px;line-height:1.55;font-size:14px}
+.coop-epilogue-lines li{margin:0 0 8px}
+.coop-ladder-list{margin:10px 0 0;padding-left:20px;line-height:1.7;list-style:none}
+.coop-ladder-list li{padding-left:0}
+.coop-ladder-list li.ladder-leader{font-weight:800}
+.coop-badge-list{margin:8px 0 0;padding:0;list-style:none;display:grid;gap:8px;line-height:1.45}
+.coop-badge-list li{display:flex;flex-wrap:wrap;gap:6px 8px;align-items:center}
+.coop-badge{display:inline-block;padding:2px 8px;border:1px solid var(--line,#111);font-size:12px;letter-spacing:.02em;background:rgba(0,0,0,.04)}

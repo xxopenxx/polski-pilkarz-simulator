@@ -1,0 +1,36 @@
+/*
+ * Style modu: coop-matches
+ * Wydzielone z assets/polska-kariera.css — ładowane PO nim, więc kolejność
+ * kaskady jest taka sama jak wcześniej (reguły moda i tak stały dalej).
+ */
+.coop-match-roster{list-style:none;margin:10px 0 0;padding:0;display:grid;gap:6px}
+.coop-match-roster li{padding:8px 12px;border-left:3px solid var(--line,#111);background:rgba(0,0,0,.04);font-size:13px;line-height:1.35}
+.coop-match-roster-missing li{border-left-color:#a09a8d;opacity:.85;font-style:italic}
+.coop-match-waiting-for{margin:14px 0 0;font:900 10px/1.2 Arial,sans-serif;letter-spacing:.7px;text-transform:uppercase;color:var(--muted,#666)}
+.coop-tour-wait-lead{margin:0 0 6px;font-size:15px;line-height:1.4}
+.coop-tour-wait-note{margin:0 0 8px;color:var(--muted,#666);font-size:13px;line-height:1.4}
+.coop-vote-tally{margin:10px 0 0;font:700 12px/1.35 Arial,sans-serif;letter-spacing:.2px;color:var(--muted,#666)}
+.coop-vote-tally b{color:var(--line,#111);font-variant-numeric:tabular-nums}
+.choices.choices--coop-vote{grid-template-columns:1fr 1fr;gap:10px}
+.choices.choices--coop-vote .choice-btn{min-width:0}
+.choices.choices--coop-vote .choice-stake{max-width:none}
+.coop-derby-bill{margin:0 0 4px;padding:0;border:0;background:transparent}
+.coop-derby-bill-hook{margin:0 0 12px;font:italic 700 clamp(15px,2.6vw,18px)/1.35 Georgia,serif;color:var(--line,#111);max-width:36ch}
+.coop-derby-bill-matchup{display:grid;grid-template-columns:1fr auto 1fr;gap:12px 14px;align-items:start;padding:12px 0;border-top:1px solid #cfc6b4;border-bottom:1px solid #cfc6b4}
+.coop-derby-side{display:grid;gap:4px}
+.coop-derby-side:last-child{text-align:right}
+.coop-derby-side strong{font:900 15px/1.2 Arial,sans-serif}
+.coop-derby-side span{color:var(--muted,#666);font:700 12px/1.35 Arial,sans-serif}
+.coop-derby-bill-vs{margin-top:2px;font:900 11px/1 Arial,sans-serif;letter-spacing:1.2px;color:var(--muted,#666);text-align:center}
+@media(max-width:640px){
+  .coop-derby-bill-matchup{grid-template-columns:1fr;gap:8px}
+  .coop-derby-side:last-child{text-align:left}
+  .coop-derby-bill-vs{justify-self:start}
+  .choices.choices--coop-vote{grid-template-columns:1fr}
+}
+.nss-stat-roster{display:grid;gap:6px;margin:0 0 12px;padding:0 0 10px;border-bottom:1px solid #cfc6b4}
+.nss-stat-roster-label{font:900 10px Arial,sans-serif;letter-spacing:.8px;text-transform:uppercase;color:var(--nss-muted)}
+.nss-stat-roster-row{display:grid;grid-template-columns:1fr auto auto;gap:8px;align-items:baseline;font:700 12px Georgia,serif}
+.nss-stat-roster-row span{color:var(--nss-muted);font-size:11px}
+.nss-stat-roster-row b{font-variant-numeric:tabular-nums}
+.nss-stat-roster-mine{box-shadow:inset 3px 0 0 #16733a;padding-left:8px}

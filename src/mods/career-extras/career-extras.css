@@ -1,0 +1,68 @@
+/*
+ * Style modu: career-extras
+ * Wydzielone z assets/polska-kariera.css — ładowane PO nim, więc kolejność
+ * kaskady jest taka sama jak wcześniej (reguły moda i tak stały dalej).
+ */
+.commercial-card-wrap{margin-top:12px}
+.commercial-card{border:2px solid var(--line);background:var(--paper2);padding:12px;font-size:13px;line-height:1.4}
+.commercial-card .eyebrow{display:block;margin-bottom:6px}
+.commercial-card .commercial-sponsor-head{margin-top:14px}
+.fan-meter-head{display:flex;justify-content:space-between;gap:8px;align-items:baseline;font-size:12px;margin-bottom:5px}
+.fan-meter-head strong{font-family:Arial,sans-serif;font-size:11px;letter-spacing:.6px}
+.fan-meter{position:relative;height:10px;border:1.5px solid var(--line);background:repeating-linear-gradient(90deg,transparent 0 7px,var(--chart-grid) 7px 8px)}
+.fan-meter>i{display:block;height:100%;width:var(--fan-value,50%);background:var(--attr-tone,var(--accent))}
+.fan-meter-head strong{color:var(--attr-tone,inherit)}
+.sponsor-list{list-style:none;margin:0;padding:0;display:grid;gap:8px}
+.sponsor-list li{border-left:3px solid var(--accent);padding-left:8px;font-size:12px;line-height:1.35}
+.commercial-total{margin:12px 0 0;font-size:12px}
+.records-panel,.career-charts-panel{margin-top:14px}
+.records-cabinet{border:2px solid var(--line);background:var(--paper2);padding:12px}
+.records-head{display:flex;justify-content:space-between;align-items:center;gap:10px}
+.records-head strong{font-family:Arial,sans-serif;font-size:13px}
+.records-progress{height:8px;border:1.5px solid var(--line);margin:7px 0 14px;background:var(--paper)}
+.records-progress>i{display:block;height:100%;width:var(--records-value,0%);background:var(--green)}
+.record-group{margin-bottom:14px}
+.record-group:last-child{margin-bottom:0}
+.record-group h4{margin:0 0 6px;font:900 11px/1 Arial,sans-serif;letter-spacing:1.4px;text-transform:uppercase;border-bottom:1.5px solid var(--line);padding-bottom:4px;display:flex;justify-content:space-between}
+.record-group h4 span{color:var(--muted)}
+.record-group ul{list-style:none;margin:0;padding:0;display:grid;gap:5px}
+.record-item{display:flex;gap:8px;align-items:flex-start;font-size:12.5px;line-height:1.35}
+.record-item .record-tier{flex:0 0 auto;min-width:56px;text-align:center;padding:2px 4px;border:1.5px solid var(--line);font:900 9px/1.5 Arial,sans-serif;letter-spacing:.8px;text-transform:uppercase}
+.record-item .record-body small{display:block;color:var(--muted);font-size:11px;line-height:1.3}
+.record-item.locked{opacity:.42}
+.record-item.locked .record-tier{border-style:dashed}
+.record-item.r-bronze .record-tier{background:#c98a4b;color:#1d1d1d}
+.record-item.r-silver .record-tier{background:#c3c3c3;color:#1d1d1d}
+.record-item.r-gold .record-tier{background:#d8a41c;color:#1d1d1d}
+.record-item.r-platinum .record-tier{background:#1d1d1d;color:#f6f2e8}
+.career-charts{display:grid;gap:16px}
+.chart-block{margin:0;border:2px solid var(--line);background:var(--paper2);padding:10px}
+.chart-block figcaption{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;margin-bottom:6px}
+.chart-title{font:900 11px/1.4 Arial,sans-serif;letter-spacing:1.4px;text-transform:uppercase}
+.chart-note{font-size:11px;color:var(--muted)}
+.career-chart{display:block;width:100%;height:auto}
+.career-chart .chart-grid{stroke:var(--chart-grid);stroke-width:1}
+.career-chart .chart-axis{fill:var(--muted);font:600 10px Arial,sans-serif}
+.career-chart .chart-line{fill:none;stroke-width:2.4;stroke-linejoin:round;stroke-linecap:round}
+.career-chart .chart-area{opacity:.14;stroke:none}
+.career-chart .chart-line.series-1,.career-chart .chart-dot.series-1{stroke:var(--chart-1)}
+.career-chart .chart-dot{fill:var(--paper2);stroke-width:2}
+.career-chart .chart-area.series-1{fill:var(--chart-1)}
+.career-chart .chart-bar.series-1{fill:var(--chart-1)}
+.career-chart .chart-bar.series-2{fill:var(--chart-2)}
+.career-chart .chart-bar.series-3{fill:var(--chart-3)}
+.career-chart .chart-bar.series-4{fill:var(--chart-4)}
+.chart-legend{display:flex;gap:14px;flex-wrap:wrap;margin:6px 0 0;font-size:11px;font-weight:700}
+.chart-legend-item{display:inline-flex;align-items:center;gap:5px}
+.chart-legend-item i{width:11px;height:11px;border:1px solid var(--line);display:inline-block}
+.chart-legend-item i.series-1{background:var(--chart-1)}
+.chart-legend-item i.series-2{background:var(--chart-2)}
+.chart-legend-item i.series-3{background:var(--chart-3)}
+.chart-legend-item i.series-4{background:var(--chart-4)}
+.chart-unit-note{margin:0;font-size:11px;color:var(--muted)}
+.retire-extras{margin-top:16px;display:grid;gap:16px}
+.retire-extras .career-charts-section .eyebrow{display:block;margin-bottom:8px}
+@media (max-width:640px){
+  .record-item .record-tier{min-width:48px}
+  .chart-block{padding:8px 6px}
+}

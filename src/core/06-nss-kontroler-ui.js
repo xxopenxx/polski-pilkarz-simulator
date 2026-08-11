@@ -156,7 +156,18 @@
       getTeamPalette:config.getTeamPalette||(()=>null),
       getNationalSuspension:config.getNationalSuspension||(()=>0),
       consumeNationalSuspension:config.consumeNationalSuspension||(()=>{}),
-      registerNationalRedCard:config.registerNationalRedCard||(()=>{})
+      registerNationalRedCard:config.registerNationalRedCard||(()=>{}),
+      // Mosty przekazane przez adapter muszą trafić do lokalnego obiektu hooków.
+      // Bez tego ekran miał etykietę MULTIPLAYER, ale mecz reprezentacji omijał
+      // sesję co-op i każdy klient liczył własny przebieg oraz własny wynik.
+      coopNationalMatch:typeof config.coopNationalMatch==='function'
+        ?config.coopNationalMatch:null,
+      simulatePlayerAppearance:typeof config.simulatePlayerAppearance==='function'
+        ?config.simulatePlayerAppearance:null,
+      withSeed:typeof config.withSeed==='function'
+        ?config.withSeed:((_seed,fn)=>fn()),
+      resolveKnockoutScore:typeof config.resolveKnockoutScore==='function'
+        ?config.resolveKnockoutScore:null
     };
 
     const overview=root.querySelector('[data-nss-view="overview"]');

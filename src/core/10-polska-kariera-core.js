@@ -7481,10 +7481,24 @@
    * otwierającego, więc komplet musi być w niej od razu.
    */
   function coopTournamentFieldWithCrew(pending,crew){
-    const humanTeams=coopRoomNationalTeams();
     const teams=[...new Set((crew||[]).map(entry=>String(entry.team)).filter(Boolean))].sort();
-    let field=(pending?.qualifiedTeamNames||[]).map(String);
-    teams.forEach(team=>{ field=pushTeamIntoField(field,team,humanTeams); });
+    const anchor=teams[0]||pending?.teamName||representedCountryName();
+    let field=[];
+    // Lista z kwalifikacji powstawała wcześniej na lokalnym RNG każdego klienta.
+    // API sesji nie przechowuje jednego `meta.field` (każde /open odsyła meta
+    // wywołującego), więc próba uzgadniania obsady przez odpowiedź lobby dawała
+    // Polsce Kostarykę u jednego gracza i Paragwaj u drugiego. Odtwarzamy pełną
+    // obsadę wyłącznie z kodu pokoju, roku i rodzaju turnieju.
+    try{
+      const qualified=nssPolska.withSeed(
+        `${coopTournamentSeed(pending.kind,pending.year)}|field`,
+        ()=>nssPolska.tournamentEngine.qualify(pending.kind,{forceTeamName:anchor})
+      );
+      field=(qualified?.qualifiedTeamNames||qualified?.teams?.map(team=>team.name)||[]).map(String);
+    }catch(_){
+      field=(pending?.qualifiedTeamNames||[]).map(String);
+    }
+    teams.forEach(team=>{ field=pushTeamIntoField(field,team,teams); });
     return field;
   }
 
@@ -7853,19 +7867,22 @@
    * w której mnie nie ma, i wylosował turniej od nowa.
    */
   function adoptCoopTournamentField(pending,live){
-    const shared=live?.meta?.field;
-    if(!Array.isArray(shared)||!shared.length) return;
+    const crew=coopTournamentCrew(pending);
+    // `meta.field` nie jest autorytatywne po stronie API — odpowiedź /open może
+    // zawierać pole przesłane przez bieżącego klienta. Kanoniczną listę liczymy
+    // więc tak samo u wszystkich; meta zostaje tylko awaryjnym fallbackiem dla
+    // starych sesji, w których nie da się już odtworzyć ekipy.
+    const canonical=crew.length
+      ?coopTournamentFieldWithCrew(pending,crew)
+      :(Array.isArray(live?.meta?.field)?live.meta.field.map(String):[]);
+    if(!canonical.length) return;
     const store=coopTournamentStore();
     const key=`${pending.year}|${pending.kind}`;
     if(store){
       store[key]=store[key]||{seed:coopTournamentSeed(pending.kind,pending.year)};
-      store[key].field=shared.map(String);
+      store[key].field=canonical.slice();
     }
-    pending.qualifiedTeamNames=coopSharedTournamentField(
-      pending.kind,pending.year,
-      pending.teamName||representedCountryName(),
-      shared.map(String)
-    );
+    pending.qualifiedTeamNames=canonical.slice();
   }
 
   /**
@@ -7952,7 +7969,7 @@
    * wystarczyłoby przeczekać poczekalnię i rozegrać mecz samemu, żeby przesądzić
    * turniej za cały pokój. Ta sama reguła chroni dziś derby sesji.
    */
-  function coopRememberNationalResult(descriptor,score,{shared=false,reds=[],bySeat=null}={}){
+  function coopRememberNationalResult(descriptor,score,{shared=false,authoritative=false,reds=[],bySeat=null}={}){
     const nm=descriptor?.coopNationalMatch;
     const key=nationalMatchKey(descriptor);
     if(!nm||!key) return null;
@@ -7960,13 +7977,19 @@
     if(!log) return null;
     const existing=log.find(entry=>entry.key===key);
     const seatStats=slimNationalBySeat(bySeat);
-    if(existing&&!(shared&&!existing.shared)){
+    // Wynik z API sesji jest pierwszym zaakceptowanym wynikiem meczu i nie może
+    // zostać zastąpiony późniejszym wynikiem lokalnego klienta. Jednocześnie ma
+    // prawo naprawić starszy, rozjechany wpis w lokalnej księdze.
+    if(existing?.authoritative&&!authoritative){
+      return coopSharedNationalResult(descriptor);
+    }
+    if(existing&&!authoritative&&!(shared&&!existing.shared)){
       if(shared&&seatStats) existing.bySeat=seatStats;
       return coopSharedNationalResult(descriptor);
     }
     const [first,second]=nationalPairOrder(nm);
     const entry={
-      key,shared:!!shared,
+      key,shared:!!shared,authoritative:!!authoritative,
       teamA:first,teamB:second,phase:nm.phase||'match',
       goalsA:Math.max(0,Number(score?.a)||0),
       goalsB:Math.max(0,Number(score?.b)||0),
@@ -7982,6 +8005,26 @@
     if(existing) Object.assign(existing,entry);
     else log.push(entry);
     return coopSharedNationalResult(descriptor);
+  }
+
+  /** Przejmuje pierwszy wynik zaakceptowany przez serwer sesji (kanoniczne A/B). */
+  function coopRememberAuthoritativeNationalResult(descriptor,raw){
+    if(!raw||!Number.isFinite(Number(raw.gf))) return null;
+    const winner=raw.winner==='a'||raw.winner==='home'?'a'
+      :raw.winner==='b'||raw.winner==='away'?'b':null;
+    return coopRememberNationalResult(descriptor,{
+      a:Math.max(0,Number(raw.gf)||0),
+      b:Math.max(0,Number(raw.ga)||0),
+      winner,
+      extra:!!raw.extra,
+      penalties:!!raw.penalties,
+      penaltyScore:raw.penaltyScore||null
+    },{
+      shared:true,
+      authoritative:true,
+      reds:Array.isArray(raw.reds)?raw.reds:[],
+      bySeat:raw.bySeat||null
+    });
   }
 
   /**
@@ -8110,7 +8153,7 @@
     // Duet/trio w jednej kadrze dostaje zwykłą sesję live (jak klub).
     // Sam vs AI → plan=null → wynik z matchEntropyKey (patrz niżej).
     const plan=sharedNationalMatchPlan(descriptor);
-    const stored=coopSharedNationalResult(descriptor);
+    let stored=coopSharedNationalResult(descriptor);
     const matchKey=nationalMatchKey(descriptor);
     const appearanceSeed=()=>{
       const uid=OC?.uid?.()||state?.onlineUserId||state?.coopPlayerId||'local';
@@ -8168,9 +8211,9 @@
      * kadry — a obserwator nie ma jak wyliczyć ani jednego, ani drugiego.
      */
     const publishSessionResult=async(score,mode,reds)=>{
-      if(!CM||!OC||!onlineIsActive()||!matchKey) return;
+      if(!CM||!OC||!onlineIsActive()||!matchKey) return null;
       const roomId=OC.session?.room?.id;
-      if(!roomId) return;
+      if(!roomId) return null;
       try{
         const seat=plan?.mySeat||{
           id:String(OC.uid()),team:'home',name:state?.name||'Zawodnik',
@@ -8182,13 +8225,31 @@
           meta:{national:true,expectedParticipants:Math.max(1,plan?.seats?.length||1)},
           waitSeconds:0
         });
-        await CM.finish(roomId,{
+        const finished=await CM.finish(roomId,{
           gf:score.a,ga:score.b,winner:score.winner||null,
           extra:!!score.extra,penalties:!!score.penalties,penaltyScore:score.penaltyScore||null,
           reds:(reds||[]).map(String),mode:mode||'sim'
         });
+        const raw=finished?.result||await CM.peekResult?.(roomId,matchKey);
+        return coopRememberAuthoritativeNationalResult(descriptor,raw);
       }catch(_){ /* publikacja best-effort */ }
+      return null;
     };
+
+    // Lokalna księga jest tylko cache'em. Po odświeżeniu albo po równoczesnym
+    // finish oba klienty muszą najpierw przejąć pierwszy wynik przyjęty przez API.
+    // Wcześniej każdy zwracał swój wynik live mimo że serwer poprawnie zachowywał
+    // pierwszy — stąd 4:1 u jednego i 3:2 u drugiego.
+    if(CM?.peekResult&&OC&&onlineIsActive()&&matchKey){
+      const roomId=OC.session?.room?.id;
+      if(roomId){
+        try{
+          const raw=await CM.peekResult(roomId,matchKey);
+          const authoritative=coopRememberAuthoritativeNationalResult(descriptor,raw);
+          if(authoritative) stored=authoritative;
+        }catch(_){ /* brak rozstrzygniętego meczu — dołączamy normalnie */ }
+      }
+    }
 
     if(stored?.shared) return withStored(stored);
 
@@ -8200,8 +8261,8 @@
         const simulated=ctx.simulateShared(abstractSeedKey(),{canonical:true});
         const score=nationalScoreFromMatch(simulated);
         const entry=coopRememberNationalResult(descriptor,score,{shared:true});
-        await publishSessionResult(score,'abs');
-        return withStored(entry);
+        const authoritative=await publishSessionResult(score,'abs');
+        return withStored(authoritative||entry);
       }
       return plain();
     }
@@ -8249,11 +8310,7 @@
           a:settled.gf,b:settled.ga,winner:settled.winner||null,
           extra:settled.extra,penalties:settled.penalties,penaltyScore:settled.penaltyScore||null
         };
-        const entry=coopRememberNationalResult(descriptor,settledScore,{
-          shared:true,
-          reds:Array.isArray(settled.reds)?settled.reds:[],
-          bySeat:settled.bySeat||null
-        });
+        const entry=coopRememberAuthoritativeNationalResult(descriptor,settled);
         return withStored(entry||nationalScoreForMe(nm,settledScore));
       }
 
@@ -8275,13 +8332,15 @@
         });
         const score=nationalScoreFromMatch(simulated);
         // Samotnie też wiążemy księgę: wynik i tak jest z ziarna sesji.
-        const entry=coopRememberNationalResult(descriptor,score,{shared:true});
-        await CM.finish(plan.roomId,{
+        const localEntry=coopRememberNationalResult(descriptor,score,{shared:true});
+        const finished=await CM.finish(plan.roomId,{
           gf:score.a,ga:score.b,winner:score.winner||null,
           extra:score.extra,penalties:score.penalties,penaltyScore:score.penaltyScore||null,reds:[],
           mode:alone?'alone':'sim'
         });
-        return withStored(entry);
+        const raw=finished?.result||await CM.peekResult?.(plan.roomId,plan.matchKey);
+        const authoritative=coopRememberAuthoritativeNationalResult(descriptor,raw);
+        return withStored(authoritative||localEntry);
       }
 
       ui.setText('<p class="coop-tour-wait-lead"><strong>Gramy razem — wchodzimy na stadion…</strong></p>');
@@ -8296,14 +8355,17 @@
       const reds=plan.seats
         .filter(entry=>(result.bySeat?.[entry.seat.id]?.redCards||0)>0)
         .map(entry=>entry.seat.id);
-      coopRememberNationalResult(descriptor,score,{shared:true,reds,bySeat:result.bySeat});
-      await CM.finish(plan.roomId,{
+      const localEntry=coopRememberNationalResult(descriptor,score,{shared:true,reds,bySeat:result.bySeat});
+      const finished=await CM.finish(plan.roomId,{
         gf:score.a,ga:score.b,winner:score.winner||null,
         extra:score.extra,penalties:score.penalties,penaltyScore:score.penaltyScore||null,reds,
         bySeat:slimNationalBySeat(result.bySeat),
         mode:'together'
       });
-      return {...result,...nationalScoreForMe(nm,score)};
+      const raw=finished?.result||await CM.peekResult?.(plan.roomId,plan.matchKey);
+      const authoritative=coopRememberAuthoritativeNationalResult(descriptor,raw);
+      if(authoritative) return withStored(authoritative);
+      return {...result,...nationalScoreForMe(nm,score),...(localEntry?{coopSharedScore:true}:{})};
     }catch(err){
       log('Wspólny mecz kadry: awaria sesji',String(err?.message||err));
       const fallback=coopSharedNationalResult(descriptor);
@@ -8440,7 +8502,14 @@
       els.decisionBox.classList.add('hidden');
       revealPlaySeasonBtn();
       render();
-      next();
+      // Zapisujemy także samo zakończenie turnieju. Dzięki temu po odświeżeniu
+      // inni nie widzą nas nadal jako uczestnika starej fazy, gdy my jesteśmy już
+      // przy barierze startu sezonu.
+      if(sharedTournament&&onlineIsActive()){
+        void Promise.resolve(coopPushTournamentSync()).then(next,next);
+      }else{
+        next();
+      }
     };
 
     // Co-op: wszyscy jadą na ten sam turniej. Obsada jest uzgadniana przez
@@ -8448,9 +8517,13 @@
     // i mistrz wychodzą identycznie u każdego gracza sesji.
     const sharedTournament=coopWorldIsShared();
     if(sharedTournament){
-      pending.qualifiedTeamNames=coopSharedTournamentField(
-        pending.kind,pending.year,teamName,pending.qualifiedTeamNames
-      );
+      // Online obsadę policzy dopiero pełna, ogłoszona ekipa. Lokalne pole z
+      // kwalifikacji każdego klienta nie może zostać źródłem wspólnej drabinki.
+      if(!onlineIsActive()){
+        pending.qualifiedTeamNames=coopSharedTournamentField(
+          pending.kind,pending.year,teamName,pending.qualifiedTeamNames
+        );
+      }
       pending.sharedCoop=true;
     }
     const withTournamentSeed=(fn)=>sharedTournament
@@ -14430,12 +14503,11 @@
     const year=pending.year;
     const kind=pending.kind;
     const entropyPrefix=coopTournamentSeed(kind,year);
-    // Tylko kadry, które w ogóle mogą grać w tym turnieju — inaczej Japonia
-    // w pokoju przy Euro robiła się „ludzka" i hydrate szukał jej meczów.
-    const humanTeams=[...new Set(
-      coopRoomNationalTeams().filter(team=>coopTeamFitsTournament(kind,team))
-    )];
     const crew=coopTournamentCrew(pending);
+    // Tylko faktycznie powołani i ogłoszeni na TEN turniej. Sama narodowość
+    // gracza z pokoju nie czyni jego kadry „ludzką” — inaczej system czekał na
+    // wynik osoby niepowołanej, która nigdy nie dostała ekranu turnieju.
+    const humanTeams=[...new Set(crew.map(entry=>String(entry.team)).filter(Boolean))];
     // Pełna, ale kompaktowa wizytówka ogłoszonej ekipy. Ten snapshot żyje
     // wyłącznie lokalnie przez czas turnieju; do API trafiają nadal lekkie seats.
     const nationalPlayers=coopRoomPlayers()
@@ -14477,11 +14549,13 @@
         const syncKey=CM.tournamentSyncKeyFor?.(kind,year,phase);
         if(!roomId||!syncKey) return;
         const myUserId=String(OC.uid());
+        try{ await OC.refresh?.(); }catch(_){ /* użyj ostatniego snapshotu pokoju */ }
         const liveCrew=coopTournamentCrew(pending);
-        const need=Math.max(2,liveCrew.length||2);
-        const expectedSeats=(liveCrew.length?liveCrew:[{
-          userId:myUserId,name:state?.name||'Zawodnik',team:pending.teamName||representedCountryName()
-        }]).map(entry=>({
+        const need=liveCrew.length;
+        // Po odpadnięciu innych kadr samotny pozostały gracz nie ma już na kogo
+        // czekać. Niepowołani również nigdy nie podnoszą progu tej bariery.
+        if(need<2) return;
+        const expectedSeats=liveCrew.map(entry=>({
           userId:entry.userId,
           displayName:entry.name,
           seat:{name:`${entry.name} (${entry.team})`}
@@ -14521,6 +14595,9 @@
           }catch(_){ /* wynik sync jest kosmetyczny */ }
         }catch(err){
           log('Wspólny turniej: sync fazy',String(err?.message||err));
+          // Błąd sieci nie jest zgodą na lokalne przejście do kolejnej rundy.
+          // Wyższa warstwa pozostawi ekran turnieju zamiast rozjechać klientów.
+          throw err;
         }finally{
           try{ CM.reset(); }catch(_){}
         }
@@ -14555,6 +14632,10 @@
         if(!roomId||!key) return null;
         const raw=await CM.peekResult(roomId,key);
         if(!raw||!Number.isFinite(Number(raw.gf))) return null;
+        coopRememberAuthoritativeNationalResult(
+          {coopNationalMatch:{year,kind,phase,homeTeam:teamA,awayTeam:teamB}},
+          raw
+        );
         // Serwer trzyma wynik w orientacji kanonicznej (pierwsza nazwa
         // alfabetycznie) razem ze zwycięzcą serii karnych i kartkami.
         const a=Math.max(0,Number(raw.gf)||0);

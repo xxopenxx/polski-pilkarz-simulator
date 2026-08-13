@@ -508,6 +508,36 @@
     return rounds;
   }
 
+  /**
+   * Gracze z jednego klubu są jedną stroną terminarza. Poprzednio okrąg był
+   * układany po osobach, więc przy układzie Chelsea/Chelsea/Fulham/United
+   * dwaj zawodnicy Chelsea potrafili wejść równocześnie do dwóch różnych
+   * spotkań. Sesja Chelsea–United słusznie czekała wtedy na 3 osoby, ale drugi
+   * gracz Chelsea tkwił już w Chelsea–Fulham i oba mecze blokowały się nawzajem.
+   */
+  function coopDerbyClubGroups(derby){
+    const groups=new Map();
+    const ids=derby?.playerIds||[];
+    ids.forEach((id,index)=>{
+      const club=derby.clubs?.[index]||null;
+      const clubId=derby.clubIds?.[index]||null;
+      if(!id||!club||club==='Bez klubu') return;
+      const key=clubId?`id:${clubId}`:`name:${club}`;
+      if(!groups.has(key)) groups.set(key,{
+        key,club,clubId,
+        strength:Math.max(20,Math.round(Number(derby.clubStrengths?.[index])||50)),
+        playerIds:[],playerNames:[]
+      });
+      const group=groups.get(key);
+      if(group.playerIds.includes(id)) return;
+      group.playerIds.push(id);
+      group.playerNames.push(derby.playerNames?.[index]||'Gracz');
+    });
+    // Nie ufamy kolejności members z polla. Każda karta musi policzyć ten sam
+    // terminarz nawet wtedy, gdy lista pokoju przyszła w innym porządku.
+    return [...groups.values()].sort((a,b)=>a.key.localeCompare(b.key));
+  }
+
   function coopDerbyLegs(player){
     return Array.isArray(player?.coopDerbyLegs)?player.coopDerbyLegs:[];
   }
@@ -518,7 +548,7 @@
     )||null;
   }
 
-  /** Starcia do rozegrania w tym sezonie — po jednym na parę, w kolejności rund. */
+  /** Starcia do rozegrania w tym sezonie — po jednym na parę KLUBÓW. */
   function coopDerbyFixtures(world, year, me, roomPlayers, opts={}){
     const y=Number(year);
     const myId=playerChallengeId(me);
@@ -533,25 +563,69 @@
     derbies.forEach(derby=>{
       const ids=derby.playerIds||[];
       const myIndex=ids.indexOf(myId);
-      const myClub=derby.clubs?.[myIndex]||me?.club?.name||null;
-      const myClubId=derby.clubIds?.[myIndex]||me?.coopSync?.clubId||null;
-      const myStrength=Number(derby.clubStrengths?.[myIndex])||Number(me?.club?.strength)||50;
-      // Rundy dają wszystkim tę samą kolejność par.
-      coopDerbyRounds(ids).forEach(pairs=>{
-        const pair=pairs.find(([a,b])=>a===myId||b===myId);
-        if(!pair||out.length>=max) return;
-        const id=pair[0]===myId?pair[1]:pair[0];
-        const index=ids.indexOf(id);
-        if(index<0) return;
-        if(findCoopDerbyLeg(me,y,derby.leagueKey,id)) return;
-        const rival=byId.get(id);
+      const clubGroups=coopDerbyClubGroups(derby);
+      const myGroup=clubGroups.find(group=>group.playerIds.includes(myId));
+      if(!myGroup) return;
+      const myClub=myGroup.club||derby.clubs?.[myIndex]||me?.club?.name||null;
+      const myClubId=myGroup.clubId||derby.clubIds?.[myIndex]||me?.coopSync?.clubId||null;
+      const myStrength=Number(myGroup.strength)||Number(derby.clubStrengths?.[myIndex])||Number(me?.club?.strength)||50;
+      // Każdy uczestnik dostaje dokładnie te same rundy, włącznie z pauzą.
+      // Bariera w core zwolni następną rundę dopiero po zakończeniu bieżącej.
+      coopDerbyRounds(clubGroups.map(group=>group.key)).slice(0,max).forEach((pairs,roundIndex)=>{
+        const pair=pairs.find(([a,b])=>a===myGroup.key||b===myGroup.key);
+        const roundSync={
+          year:y,
+          leagueKey:derby.leagueKey,
+          roundIndex,
+          playerIds:ids.slice(),
+          playerNames:(derby.playerNames||[]).slice()
+        };
+        // Nieparzysta liczba klubów: gracz nie otwiera kolejnego meczu, tylko
+        // czeka na parę rozgrywającą tę rundę.
+        if(!pair){
+          out.push({
+            year:y,leagueKey:derby.leagueKey,leagueLabel:derby.leagueLabel||'liga',
+            myClub,myClubId,myStrength:Math.max(20,Math.round(myStrength)),
+            bye:true,roundSync
+          });
+          return;
+        }
+        const opponentKey=pair[0]===myGroup.key?pair[1]:pair[0];
+        const opponentGroup=clubGroups.find(group=>group.key===opponentKey);
+        if(!opponentGroup) return;
+        // Jedno spotkanie zapisuje relację z każdym człowiekiem po drugiej
+        // stronie. Dzięki temu mini-tabela derbów nadal działa gracz-vs-gracz,
+        // choć terminarz i sesja są prawidłowo klub-vs-klub.
+        const allOpponentIds=opponentGroup.playerIds.slice();
+        // pairSeatsForMatch rozdziela równe 2v2 / 3v3 na osobne pary. Tutaj
+        // odtwarzamy dokładnie ten sam dobór po sortowanym userId, żeby wynik
+        // pary nie został omyłkowo zapisany przeciw wszystkim z drugiego klubu.
+        // Przy nierównym 2v1 / 3v2 wszyscy są w jednym meczu — wtedy zapis
+        // relacji z każdym rywalem jest prawidłowy.
+        const mySideIds=myGroup.playerIds.slice().sort((a,b)=>String(a).localeCompare(String(b)));
+        const otherSideIds=allOpponentIds.slice().sort((a,b)=>String(a).localeCompare(String(b)));
+        const pairedSides=mySideIds.length>=2&&mySideIds.length===otherSideIds.length;
+        const pairIndex=pairedSides?mySideIds.indexOf(myId):-1;
+        const opponentIds=pairedSides&&pairIndex>=0?[otherSideIds[pairIndex]]:allOpponentIds;
+        if(opponentIds.length&&opponentIds.every(id=>findCoopDerbyLeg(me,y,derby.leagueKey,id))){
+          out.push({
+            year:y,leagueKey:derby.leagueKey,leagueLabel:derby.leagueLabel||'liga',
+            myClub,myClubId,myStrength:Math.max(20,Math.round(myStrength)),
+            bye:true,resolved:true,roundSync
+          });
+          return;
+        }
+        const opponentNames=opponentIds.map(id=>{
+          const index=opponentGroup.playerIds.indexOf(id);
+          return opponentGroup.playerNames[index]||byId.get(id)?.name||'Rywal';
+        });
+        const id=opponentIds[0];
+        const rival=id?byId.get(id):null;
         // Snapshot ze startu rundy ma pierwszeństwo przed żywym klubem rywala.
-        const clubName=derby.clubs?.[index]||rival?.club?.name;
-        const strength=Number(derby.clubStrengths?.[index])||Number(rival?.club?.strength);
+        const clubName=opponentGroup.club||rival?.club?.name;
+        const strength=Number(opponentGroup.strength)||Number(rival?.club?.strength);
         if(!clubName||clubName==='Bez klubu') return;
-        // Ten sam klub: gracie razem (duet), nie przeciw sobie.
-        if(myClub && clubName===myClub) return;
-        const opponentClubId=derby.clubIds?.[index]||rival?.coopSync?.clubId||null;
+        const opponentClubId=opponentGroup.clubId||rival?.coopSync?.clubId||null;
         // Gospodarz wychodzi z tej samej reguły co klucz sesji, więc obie
         // strony ustawiają się na boisku identycznie.
         const homeId=coopDerbyHomeId(myClubId,opponentClubId);
@@ -561,7 +635,9 @@
           leagueKey:derby.leagueKey,
           leagueLabel:derby.leagueLabel||'liga',
           opponentId:id,
-          opponentName:rival?.name||derby.playerNames?.[index]||'Rywal',
+          opponentIds,
+          opponentNames,
+          opponentName:opponentNames.join(' i ')||rival?.name||'Rywal',
           opponentClub:clubName,
           // Potrzebne sesji wspólnego meczu do zbudowania klucza starcia.
           opponentClubId,
@@ -569,6 +645,7 @@
           myClub,
           myClubId,
           myStrength:Math.max(20,Math.round(myStrength)),
+          roundSync,
           iAmHome,
           homeClubId:iAmHome?myClubId:opponentClubId,
           awayClubId:iAmHome?opponentClubId:myClubId
@@ -584,27 +661,35 @@
    */
   function recordCoopDerbyLeg(player, fixture, result, {watched=false}={}){
     if(!player||!fixture) return null;
-    const leg={
-      year:Number(fixture.year),
-      leagueKey:fixture.leagueKey,
-      leagueLabel:fixture.leagueLabel||'liga',
-      opponentId:fixture.opponentId,
-      opponentName:fixture.opponentName||'Rywal',
-      opponentClub:fixture.opponentClub||'—',
-      clubName:fixture.myClub||player.club?.name||'—',
-      atHome:!!fixture.iAmHome,
-      gf:Math.max(0,Number(result?.matchGf??result?.gf)||0),
-      ga:Math.max(0,Number(result?.matchGa??result?.ga)||0),
-      myGoals:Math.max(0,Number(result?.myGoals)||0),
-      myAssists:Math.max(0,Number(result?.myAssists)||0),
-      watched:!!watched
-    };
-    const legs=coopDerbyLegs(player).filter(item=>!(
-      Number(item.year)===leg.year && item.leagueKey===leg.leagueKey && item.opponentId===leg.opponentId
-    ));
-    legs.push(leg);
+    const opponentIds=[...new Set(
+      (Array.isArray(fixture.opponentIds)&&fixture.opponentIds.length
+        ?fixture.opponentIds
+        :[fixture.opponentId]).filter(Boolean)
+    )];
+    if(!opponentIds.length) return null;
+    const opponentNames=Array.isArray(fixture.opponentNames)?fixture.opponentNames:[];
+    const created=opponentIds.map((opponentId,index)=>({
+        year:Number(fixture.year),
+        leagueKey:fixture.leagueKey,
+        leagueLabel:fixture.leagueLabel||'liga',
+        opponentId,
+        opponentName:opponentNames[index]||fixture.opponentName||'Rywal',
+        opponentClub:fixture.opponentClub||'—',
+        clubName:fixture.myClub||player.club?.name||'—',
+        atHome:!!fixture.iAmHome,
+        gf:Math.max(0,Number(result?.matchGf??result?.gf)||0),
+        ga:Math.max(0,Number(result?.matchGa??result?.ga)||0),
+        myGoals:Math.max(0,Number(result?.myGoals)||0),
+        myAssists:Math.max(0,Number(result?.myAssists)||0),
+        watched:!!watched
+      }));
+    const keys=new Set(created.map(leg=>`${leg.year}|${leg.leagueKey}|${leg.opponentId}`));
+    const legs=coopDerbyLegs(player).filter(item=>
+      !keys.has(`${Number(item.year)}|${item.leagueKey}|${item.opponentId}`)
+    );
+    legs.push(...created);
     player.coopDerbyLegs=legs.slice(-24);
-    return leg;
+    return created[0]||null;
   }
 
   /**

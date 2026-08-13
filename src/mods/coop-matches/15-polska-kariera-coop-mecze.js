@@ -97,6 +97,15 @@
     return `OPENERS|${season}`;
   }
 
+  /** Klucz bariery jednej rundy derbów klubowych w konkretnej lidze. */
+  function derbyRoundKeyFor(year, leagueKey, roundIndex) {
+    const season = Number.parseInt(year, 10);
+    const round = Number.parseInt(roundIndex, 10);
+    if (!Number.isFinite(season) || !Number.isFinite(round) || !leagueKey) return null;
+    const league = String(leagueKey).replace(/\|/g, '/');
+    return `DERBY-ROUND|${season}|${league}|${Math.max(0, round)}`;
+  }
+
   /**
    * Klucz synchronizacji fazy wspólnego turnieju (kolejka / runda KO).
    * Osobny od głosu o trybie i od klucza pojedynczego meczu — tu tylko
@@ -908,6 +917,7 @@
     tournamentVoteKeyFor,
     tournamentSyncKeyFor,
     seasonOpenersKeyFor,
+    derbyRoundKeyFor,
     seatsForMatch,
     seatsForNationalMatch,
     pairSeatsForMatch,

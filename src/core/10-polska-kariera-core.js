@@ -3523,7 +3523,99 @@
       return;
     }
     state._coopDerbiesPlayedAsOpeners=true;
-    processDecisiveQueue(queue,0,done);
+    processCoopDerbyOpenerQueue(queue,0,done);
+  }
+
+  /**
+   * Derby idą rundami klubów. Po każdej rundzie cała grupa ligowa spotyka się
+   * na barierze — również klub pauzujący. Bez tego Chelsea podczas meczu
+   * Fulham–United otwierała już Chelsea–United i wszystkie trzy kluby czekały
+   * na ludzi zajętych w innej sesji.
+   */
+  function processCoopDerbyOpenerQueue(queue,idx,finalize){
+    if(idx>=queue.length){ finalize(); return; }
+    const descriptor=queue[idx];
+    const next=()=>{
+      void waitForCoopDerbyRoundSync(descriptor).then(()=>
+        processCoopDerbyOpenerQueue(queue,idx+1,finalize)
+      );
+    };
+    if(descriptor?.coopDerbyBye){ next(); return; }
+    offerDecisiveMatch(descriptor,next);
+  }
+
+  /** Bariera jednej rundy derby; dotyczy tylko graczy tej samej ligi. */
+  async function waitForCoopDerbyRoundSync(descriptor){
+    const sync=descriptor?.coopDerbyRoundSync;
+    const CM=coopMatchMod();
+    const OC=window.PPS_ONLINE_COOP;
+    if(!sync||!CM||!OC||!onlineIsActive()) return;
+    const roomId=OC.session?.room?.id;
+    const matchKey=typeof CM.derbyRoundKeyFor==='function'
+      ?CM.derbyRoundKeyFor(sync.year,sync.leagueKey,sync.roundIndex)
+      :null;
+    if(!roomId||!matchKey) return;
+
+    const names=new Map((sync.playerIds||[]).map((id,index)=>[String(id),sync.playerNames?.[index]||'Gracz']));
+    const crew=(sync.playerIds||[]).map(id=>{
+      const userId=String(id||'');
+      const displayName=names.get(userId)||'Gracz';
+      return {userId,displayName,seat:{id:userId,team:'home',name:displayName}};
+    }).filter(entry=>entry.userId).sort((a,b)=>a.userId.localeCompare(b.userId));
+    const myUserId=String(OC.uid());
+    const mine=crew.find(entry=>entry.userId===myUserId);
+    if(!mine||crew.length<2) return;
+
+    const ui=decisionSessionUi(`DERBY SESJI • RUNDA ${Number(sync.roundIndex)+1}`);
+    state.pendingDecision=true;
+    els.playSeasonBtn?.classList.add('hidden');
+    els.decisionBox?.classList.remove('hidden');
+    try{
+      ui.setTitle('DERBY SESJI — CZEKAM NA KONIEC RUNDY');
+      ui.setText('<p class="coop-tour-wait-lead"><strong>Inny mecz tej rundy jeszcze trwa…</strong></p>');
+      ui.setChoices([]);
+      await CM.open({
+        roomId,matchKey,seasonYear:Number(sync.year),
+        seat:{
+          id:myUserId,team:'home',name:mine.displayName,
+          position:state?.position||'MID',overall:Math.round(Number(state?.overall)||65),
+          status:'Podstawowy',isCaptain:false,eventMultiplier:1,suspended:false,teammates:50
+        },
+        meta:{derbyRound:true,expectedParticipants:crew.length},waitSeconds:0
+      });
+      await CM.waitForParticipants(roomId,ui,crew.length,{
+        title:'DERBY SESJI — CZEKAM NA KONIEC RUNDY',
+        timedWait:false,waitSeconds:0,lockOnTimeout:false,allowSkip:false,
+        waitHint:'<br>Następne derby ruszą dopiero, gdy cała grupa będzie gotowa.',
+        expectedSeats:crew
+      });
+      try{ await CM.poll?.(roomId); }catch(_){}
+      let live=CM.session.active;
+      if(live&&live.mode==='pending'&&(live.participants||[]).length>=crew.length){
+        try{ live=await CM.vote(roomId,'play'); }
+        catch(_){ try{ live=await CM.lock(roomId); }catch(__){} }
+      }
+      // Pierwszy głos „play" nie musi jeszcze rozstrzygnąć trybu bariery.
+      // Czekamy, aż serwer zamknie pending; reset wcześniej wypuszczał klub
+      // pauzujący do następnej rundy, zanim pozostali opuścili bieżącą.
+      let barrierAttempts=0;
+      while(live&&live.mode==='pending'&&!live.result){
+        await new Promise(resolve=>setTimeout(resolve,900));
+        try{ live=await CM.poll(roomId); }catch(_){}
+        // Gdy wszyscy już są, każdy klient ponawia własny idempotentny głos.
+        // SSE potrafiło obudzić pierwszego gracza zanim ostatni zdążył zagłosować.
+        if(live?.mode==='pending'&&(live.participants||[]).length>=crew.length&&barrierAttempts++%4===0){
+          try{ live=await CM.vote(roomId,'play'); }catch(_){}
+        }
+      }
+    }catch(err){
+      log('Bariera rundy derby: awaria sesji',String(err?.message||err));
+    }finally{
+      state.pendingDecision=false;
+      els.decisionBox?.classList.add('hidden');
+      try{ ui.clearFocus?.(); }catch(_){}
+      try{ CM.reset(); }catch(_){}
+    }
   }
 
   /**
@@ -7242,6 +7334,10 @@
         title:lobbyTitle,
         timedWait:!!plan.timedWait,
         waitSeconds:plan.waitSeconds||0,
+        // Derby są elementem wspólnego terminarza. Wyjście z poczekalni przed
+        // kompletem przenosiło 2/3 do głosowania, które serwer i tak musiał
+        // zatrzymać do czasu trzeciego uczestnika — wyglądało jak martwy guzik.
+        allowSkip:!isDerby,
         expectedSeats:plan.seats,
         waitHint:isDerby?'<br>Derby czeka na komplet.':'<br>Czekam na komplet.',
       });
@@ -8935,6 +9031,13 @@
     const fixtures=EX.coopDerbyFixtures(world,state.seasonYear,state,coopRoomPlayers());
     const myClubId=worldClubId(club);
     return fixtures.map(fixture=>{
+      if(fixture.bye){
+        return {
+          kicker:'DERBY SESJI',
+          coopDerbyBye:true,
+          coopDerbyRoundSync:fixture.roundSync||null
+        };
+      }
       const opponentClubId=fixture.opponentClubId||coopClubIdByName(fixture.opponentClub);
       // Gospodarza wskazuje ta sama reguła, po której sesja liczy klucz
       // starcia — inaczej każdy klient uważałby się za gospodarza i obie
@@ -8966,6 +9069,7 @@
         homeClubId:iAmHome?myClubId:opponentClubId,
         awayClubId:iAmHome?opponentClubId:myClubId
       },
+      coopDerbyRoundSync:fixture.roundSync||null,
       onResult:(result,{watched}={})=>{
         EX.recordCoopDerbyLeg(state,fixture,result,{watched});
       },

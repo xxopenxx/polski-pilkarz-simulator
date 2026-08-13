@@ -3,7 +3,9 @@
  * window.PPS_ONLINE_COOP
  */
 (() => {
-  const GAME_VERSION = '1.64-mod.4.2';
+  // Musi odpowiadać minimalnej wersji ogłaszanej przez produkcyjne API.
+  // Stary numer blokował create/join nawet po twardym odświeżeniu strony.
+  const GAME_VERSION = '1.64-mod.4.6';
   const STALE_CLIENT_MESSAGE =
     'Nowa wersja została opublikowana — odśwież stronę.';
   const USER_KEY = 'pps-online-user-id';

@@ -66,6 +66,7 @@
   const SAVE_SLOT_PREFIX_V2='pps-career-save-v2-slot-';
   const SAVE_SLOT_META_PREFIX='pps-career-save-v2-meta-';
   const SAVE_SLOT_INDEX_KEY='pps-career-save-v1-slot-index';
+  const LAST_SAVE_SLOT_KEY='pps-career-save-last-slot';
   const PANEL_MODE_KEY='pps-season-panel-mode';
   const CURRENCY_DISPLAY_KEY='pps-currency-display';
   const VISUAL_THEME_KEY='pps-visual-theme';
@@ -333,6 +334,14 @@
   async function refreshOnlinePresence(){
     const hint=els.onlinePresenceHint;
     const OC=window.PPS_ONLINE_COOP;
+    // Produkcyjne API celowo wpuszcza wyłącznie publiczną stronę. Lokalny
+    // podgląd nie powinien więc co 45 sekund generować czerwonych błędów CORS
+    // tylko po to, by pokazać nieistotny licznik osób online.
+    if(/^(localhost|127\.0\.0\.1)$/i.test(location.hostname)){
+      hint?.classList.add('hidden');
+      stopOnlinePresenceRefresh();
+      return;
+    }
     if(!hint||!OC?.fetchPresence){
       hint?.classList.add('hidden');
       return;
@@ -453,13 +462,13 @@
     return {version:1,activeIndex:coopSession.activeIndex,roundYear:coopSession.roundYear,players,sharedWorld};
   }
 
-  function saveGameToSlot(slot){
+  function saveGameToSlot(slot,{confirmOverwrite=true}={}){
     const coopMidRound=coopIsActive()&&(coopSession.completedPlayerIds||[]).length>0;
     if(!state?.club || state.retired || state.pendingDecision || coopMidRound){
       els.saveGameText.textContent='Zapis jest możliwy między sezonami, gdy żadne pytanie, mecz ani turniej nie czeka na odpowiedź.';
-      return;
+      return false;
     }
-    if(slotHasSave(slot) && !window.confirm(`Nadpisać zapis w slocie ${slot}?`)) return;
+    if(confirmOverwrite&&slotHasSave(slot) && !window.confirm(`Nadpisać zapis w slocie ${slot}?`)) return false;
     try{
       // Najpierw capture — potem serializacja kopiuje świeże flagi do graczy.
       const featureFlags=captureFeatureFlags();
@@ -469,7 +478,7 @@
       if(coop?.players && featureFlags){
         coop.players.forEach((player)=>{ if(player) player.featureFlags=featureFlags; });
       }
-      const payload={version:'1.64-mod.4.6',savedAt:new Date().toISOString(),state,coop,featureFlags};
+      const payload={version:'1.64-mod.5.0',savedAt:new Date().toISOString(),state,coop,featureFlags};
       const codec=saveCodec();
       const text=codec?codec.pack(payload):JSON.stringify(payload);
       const key=codec?`${SAVE_SLOT_PREFIX_V2}${slot}`:`${SAVE_SLOT_PREFIX}${slot}`;
@@ -485,11 +494,29 @@
       if(safeLocalGet(metaKey)!==metaText) safeLocalRemove(metaKey);
       if(codec) safeLocalRemove(`${SAVE_SLOT_PREFIX}${slot}`);
       rememberSaveSlot(slot);
+      safeLocalSet(LAST_SAVE_SLOT_KEY,slot);
       els.saveGameText.textContent=`Zapisano karierę w slocie ${slot}.`;
       renderSaveGameSlots();
+      return true;
     }catch(_){
       els.saveGameText.textContent='Nie udało się zapisać gry w pamięci tej przeglądarki.';
+      return false;
     }
+  }
+
+  // Przycisk w Opcjach jest prawdziwym szybkim zapisem, a nie tylko wejściem
+  // do kolejnego okna. Pierwsze kliknięcie tworzy slot 1; następne nadpisuje
+  // ostatnio używany slot. Modal zostaje otwarty z potwierdzeniem i nadal
+  // pozwala świadomie utworzyć dodatkowy slot.
+  function quickSaveGame(){
+    closeOptionsModal();
+    openSaveGameModal('save');
+    const saved=savedSlotIds();
+    const remembered=Math.max(0,Number(safeLocalGet(LAST_SAVE_SLOT_KEY))||0);
+    const slot=remembered&&slotHasSave(remembered)
+      ?remembered
+      :(saved.length?saved[saved.length-1]:1);
+    saveGameToSlot(slot,{confirmOverwrite:false});
   }
 
   function normalizeLoadedState(loaded, opts={}){
@@ -639,6 +666,7 @@
   function loadGameFromSlot(slot){
     const payload=readSaveSlot(slot);
     if(!payload?.state) return;
+    safeLocalSet(LAST_SAVE_SLOT_KEY,slot);
     // Priorytet: top-level → sharedWorld (świeży snapshot co-opu) → state gracza.
     restoreFeatureFlagsFrom(payload)
       || restoreFeatureFlagsFrom(payload.coop?.sharedWorld)
@@ -2266,12 +2294,13 @@
     return `<section class="career-finances"><h3>FINANSE KARIERY</h3><p>Bilans kontraktów: <strong>${formatMoney(f.earned)}</strong>. Średni profesjonalizm z całej kariery: <strong>${f.average.toFixed(1).replace('.',',')}/100</strong>. Pozycja strat „<strong>${f.game}</strong>”: <strong>${formatMoney(f.lost)}</strong>. Zostało Ci <strong>${formatMoney(f.net)}</strong>.</p></section>`;
   }
   function show(view){
+    const wasVisible=!!view&&!view.classList.contains('hidden');
     [els.newGameView,els.clubStartView,els.createClubView,els.coopSetupView,els.onlineCoopView,els.setupView,els.offersView,els.careerView,els.retirementView].filter(Boolean).forEach(v=>v.classList.add('hidden'));
     view?.classList.remove('hidden');
     if(view===els.newGameView) refreshOnlinePresence();
     else stopOnlinePresenceRefresh();
     // Podsumowanie emerytury jest długie — po karierze wracamy na początek ekranu.
-    if(view===els.retirementView){
+    if(view===els.retirementView&&!wasVisible){
       requestAnimationFrame(()=>{
         try{ window.scrollTo({top:0,behavior:'smooth'}); }
         catch(_){ try{ window.scrollTo(0,0); }catch(__){} }
@@ -14808,8 +14837,8 @@
     getSharedTournamentContext
   });
 
-  const APP_VERSION='1.64-mod.4.6';
-  const APP_VERSION_LABEL='1.64 mod 4.6';
+  const APP_VERSION='1.64-mod.5.0';
+  const APP_VERSION_LABEL='1.64 mod 5.0';
   const PUBLIC_GAME_URL='https://www.tetrycy.com.pl/pilkarz.html';
   let deferredPwaPrompt=null;
   function runningAsInstalledApp(){
@@ -14969,7 +14998,7 @@
   els.optionsBtn?.addEventListener('click',openOptionsModal);
   els.optionsClose?.addEventListener('click',closeOptionsModal);
   els.optionsCloseX?.addEventListener('click',closeOptionsModal);
-  els.saveGameBtn?.addEventListener('click',()=>{ closeOptionsModal(); openSaveGameModal('save'); });
+  els.saveGameBtn?.addEventListener('click',quickSaveGame);
   els.loadGameBanner?.addEventListener('click',()=>openSaveGameModal('load'));
   els.loadGameStartBtn?.addEventListener('click',()=>openSaveGameModal('load'));
   els.loadGameOptionsBtn?.addEventListener('click',()=>{ closeOptionsModal(); openSaveGameModal('load'); });

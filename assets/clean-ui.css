@@ -2610,6 +2610,70 @@ body.pps-clean-ui .nss-secondary button {
   color: #26364e;
   font-family: inherit;
 }
+body.pps-clean-ui .nss-skill-btn {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  min-height: 36px;
+  transition: transform .16s ease, box-shadow .16s ease, border-color .16s ease, background .16s ease;
+}
+body.pps-clean-ui .nss-skill-btn.nss-available:not(.nss-selected) {
+  border-color: #7fa8f7;
+  background: #edf4ff;
+  color: #174a9f;
+  box-shadow: 0 4px 11px rgba(39,112,241,.13);
+}
+body.pps-clean-ui .nss-skill-btn.nss-available:not(.nss-selected)::after {
+  content: 'MOŻESZ';
+  flex: 0 0 auto;
+  padding: 2px 5px;
+  border-radius: 999px;
+  background: #17233a;
+  color: #fff;
+  font-size: 8px;
+  line-height: 1.2;
+  letter-spacing: .5px;
+}
+body.pps-clean-ui .nss-skill-btn.nss-available:not(.nss-selected):hover {
+  transform: translateY(-1px);
+  box-shadow: 0 7px 16px rgba(39,112,241,.2);
+}
+body.pps-clean-ui .nss-skill-btn.nss-available[data-action="shoot"]:not(.nss-selected) {
+  border-color: #f08a6a;
+  background: #fff0eb;
+  color: #a33b23;
+}
+body.pps-clean-ui .nss-skill-btn.nss-available[data-action="pass"]:not(.nss-selected) {
+  border-color: #669bf1;
+  background: #edf4ff;
+  color: #174a9f;
+}
+body.pps-clean-ui .nss-skill-btn.nss-available[data-action="dribble"]:not(.nss-selected) {
+  border-color: #9b7ce2;
+  background: #f4efff;
+  color: #5d35ad;
+}
+body.pps-clean-ui .nss-skill-btn.nss-available[data-action="header"]:not(.nss-selected),
+body.pps-clean-ui .nss-skill-btn.nss-available[data-action="setPiece"]:not(.nss-selected) {
+  border-color: #dda943;
+  background: #fff7df;
+  color: #805b0f;
+}
+body.pps-clean-ui .nss-skill-btn.nss-available[data-action="tackle"]:not(.nss-selected),
+body.pps-clean-ui .nss-skill-btn.nss-available[data-action="goalkeeper"]:not(.nss-selected) {
+  border-color: #52ad81;
+  background: #eaf9f1;
+  color: #16653e;
+}
+body.pps-clean-ui .nss-skill-btn:disabled {
+  border-color: #dce3ec;
+  background: #f4f6f9;
+  color: #9aa5b5;
+  opacity: .58;
+  box-shadow: none;
+}
 body.pps-clean-ui .nss-skill-btn.nss-selected,
 body.pps-clean-ui .nss-secondary button.nss-active {
   border-color: #2770f1;

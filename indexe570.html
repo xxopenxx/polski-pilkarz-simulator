@@ -5,7 +5,7 @@
 <!-- Added by HTTrack --><meta http-equiv="content-type" content="text/html;charset=utf-8" /><!-- /Added by HTTrack -->
 <head>
   <meta charset="utf-8" />
-  <meta name="pps-version" content="1.64-mod.4.6" />
+  <meta name="pps-version" content="1.64-mod.5.0" />
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
   <meta name="theme-color" content="#efe9dc" />
   <meta name="mobile-web-app-capable" content="yes" />
@@ -13,7 +13,7 @@
   <meta name="apple-mobile-web-app-status-bar-style" content="default" />
   <link rel="manifest" href="assets/pilkarz.webmanifest" />
   <link rel="icon" href="assets/pilkarz-icons/icon.svg" type="image/svg+xml" />
-  <title>Polski Piłkarz Simulator — 1.64 mod 4.6</title>
+  <title>Polski Piłkarz Simulator — 1.64 mod 5.0</title>
   <link rel="stylesheet" href="assets/polska-kariera.css" />
   <!--
     Style modów — każdy leży przy swoim module. Ładowane PO bazie, w tej samej
@@ -25,7 +25,7 @@
   <link rel="stylesheet" href="src/mods/online-coop/online-coop.css" />
   <link rel="stylesheet" href="src/mods/coop-matches/coop-matches.css" />
   <link rel="stylesheet" href="src/mods/career-extras/career-extras.css" />
-  <link rel="stylesheet" href="assets/clean-ui.css?v=7" />
+  <link rel="stylesheet" href="assets/clean-ui.css?v=8" />
 </head>
 <body class="pps-clean-ui">
   <main class="app-shell">
@@ -251,7 +251,7 @@
 
     <section id="setupView" class="panel setup-panel">
       <div class="intro">
-          <div class="badge">16 LAT • 1.64 mod 4.6 • fanowska</div>
+          <div class="badge">16 LAT • 1.64 mod 5.0 • fanowska</div>
         <h2>Witaj, polski piłkarzu.</h2>
         <p>Wybierz województwo.</p>
       </div>
@@ -681,7 +681,7 @@
         <button id="exportAsyncCoopBtn" class="ghost" type="button">EKSPORTUJ KOD SEZONU</button>
         <button id="importAsyncCoopBtn" class="ghost" type="button">PODGLĄD KODU</button>
         <button id="loadGameOptionsBtn" class="ghost" type="button">WCZYTAJ GRĘ</button>
-        <button id="saveGameBtn" class="ghost hidden" type="button">ZAPISZ GRĘ</button>
+        <button id="saveGameBtn" class="ghost hidden" type="button">ZAPISZ GRĘ TERAZ</button>
         <button id="newCareerBtn" class="ghost hidden" type="button">NOWA GRA</button>
         <button id="pwaOptionsBtn" class="ghost pwa-option-action" type="button"><strong>ZAINSTALUJ NA TELEFONIE</strong></button>
       </div>
@@ -752,7 +752,7 @@
   <script src="src/core/01a-nss-szanse-reprezentacji.js"></script>      <!-- = OG -->
   <script src="src/core/02-nss-silnik-meczowy.js"></script>             <!-- fork: silnik na N miejsc -->
   <script src="src/core/03-nss-turnieje.js"></script>                   <!-- fork: klucze entropii -->
-  <script src="src/core/06-nss-kontroler-ui.js?v=6"></script>               <!-- fork: UI na N miejsc -->
+  <script src="src/core/06-nss-kontroler-ui.js?v=7"></script>               <!-- fork: UI na N miejsc -->
   <script src="src/core/07-adapter-polska-kariera.js?v=5"></script>         <!-- fork: withSeed / co-op -->
   <script src="src/core/08-polska-kariera-dane-klubow.js"></script>     <!-- = OG -->
   <script src="src/core/08a-club-country-colours.js"></script>          <!-- = OG -->
@@ -768,7 +768,7 @@
 
   <!-- Packi moda. Muszą wejść przed `10`, bo ono odpytuje je przy starcie. -->
   <script src="src/mods/career-expansions/11-polska-kariera-rozszerzenia.js?v=2"></script>
-  <script src="src/mods/online-coop/12-polska-kariera-online-coop.js?v=3"></script>
+  <script src="src/mods/online-coop/12-polska-kariera-online-coop.js?v=4"></script>
   <script src="src/mods/coop-matches/15-polska-kariera-coop-mecze.js?v=2"></script>
   <script src="src/mods/career-extras/13-polska-kariera-progresja.js"></script>
   <script src="src/mods/save-codec/14-polska-kariera-zapis.js"></script>
@@ -776,7 +776,7 @@
   <!-- Nakładka na bazę decyzji z `09`: honoryfikatyw, podmianki, nowe zdarzenia. -->
   <script src="src/mods/career-events/16-polska-kariera-decyzje-nakladka.js"></script>
 
-  <script src="src/core/10-polska-kariera-core.js?v=11"></script>
+  <script src="src/core/10-polska-kariera-core.js?v=12"></script>
   <script src="src/ui/clean-ui.js?v=5"></script>
 </body>
 

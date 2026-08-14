@@ -1162,9 +1162,13 @@
               b.type='button';
               b.className='nss-skill-btn';
               b.textContent=label;
-              b.disabled=!ctx.allowed.includes(key);
+              const available=ctx.allowed.includes(key);
+              b.disabled=!available;
+              b.dataset.action=key;
+              b.classList.toggle('nss-available',available);
               b.classList.toggle('nss-selected',selected.includes(key));
               b.setAttribute('aria-pressed',selected.includes(key)?'true':'false');
+              b.setAttribute('aria-label',available?`${label} — dostępne teraz`:`${label} — niedostępne w tej akcji`);
               b.onclick=()=>{
                 selected=session.toggleSkill(selected,key);
                 secondary=null;
@@ -1516,6 +1520,15 @@
       // i oba klienty wystawiłyby różne składy.
       const playLive=(shared={})=>{
         const canonical=!!shared.canonical&&sides.flipped;
+        // `seatsForNationalMatch` opisuje strony z perspektywy kontrolowanej
+        // kadry (ona jest `home` w descriptorze). Wspólny wynik i stadion są
+        // jednak kanoniczne — alfabetycznie pierwsza reprezentacja jest u
+        // siebie. Gdy te orientacje są różne, musimy odwrócić także miejsca.
+        // Bez tego zawodnik Polski widniał jako gospodarz w meczu Japonia —
+        // Polska, a jego gol dopisywał bramkę Japonii.
+        const liveSeats=canonical&&Array.isArray(shared.seats)
+          ?shared.seats.map(seat=>({...seat,team:seat.team==='away'?'home':'away'}))
+          :shared.seats||null;
         return playMatch({
           ...params,
           national:true,
@@ -1523,7 +1536,7 @@
           homeName:canonical?sides.home.name:params.homeName,
           playerOverride:(suspended&&!shared.seats)?{suspended:true,status:'Zawieszony'}:null,
           seed:shared.seed??params.seed??null,
-          seats:shared.seats||null,
+          seats:liveSeats,
           mySeatId:shared.mySeatId||null,
           remote:shared.remote||null,
           // Cały wspólny turniej ma jedno tempo i nie pyta drugi raz „GRAMY”,

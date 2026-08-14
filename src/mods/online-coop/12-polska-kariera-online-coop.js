@@ -5,7 +5,7 @@
 (() => {
   // Musi odpowiadać minimalnej wersji ogłaszanej przez produkcyjne API.
   // Stary numer blokował create/join nawet po twardym odświeżeniu strony.
-  const GAME_VERSION = '1.64-mod.4.6';
+  const GAME_VERSION = '1.64-mod.5.0';
   const STALE_CLIENT_MESSAGE =
     'Nowa wersja została opublikowana — odśwież stronę.';
   const USER_KEY = 'pps-online-user-id';

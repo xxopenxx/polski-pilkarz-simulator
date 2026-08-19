@@ -478,7 +478,7 @@
       if(coop?.players && featureFlags){
         coop.players.forEach((player)=>{ if(player) player.featureFlags=featureFlags; });
       }
-      const payload={version:'1.64-mod.5.0',savedAt:new Date().toISOString(),state,coop,featureFlags};
+      const payload={version:'1.64-mod.5.1',savedAt:new Date().toISOString(),state,coop,featureFlags};
       const codec=saveCodec();
       const text=codec?codec.pack(payload):JSON.stringify(payload);
       const key=codec?`${SAVE_SLOT_PREFIX_V2}${slot}`:`${SAVE_SLOT_PREFIX}${slot}`;
@@ -14837,8 +14837,8 @@
     getSharedTournamentContext
   });
 
-  const APP_VERSION='1.64-mod.5.0';
-  const APP_VERSION_LABEL='1.64 mod 5.0';
+  const APP_VERSION='1.64-mod.5.1';
+  const APP_VERSION_LABEL='1.64 mod 5.1';
   const PUBLIC_GAME_URL='https://www.tetrycy.com.pl/pilkarz.html';
   let deferredPwaPrompt=null;
   function runningAsInstalledApp(){
